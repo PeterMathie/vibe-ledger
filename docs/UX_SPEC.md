@@ -81,6 +81,66 @@ Must:
 Tap:
 - Explorer exact-date filter.
 
+### 2.6 Financial health summary
+
+A compact, personalised greeting above the allocation ring (e.g. "Hi Peter,") followed by one summary sentence composed of two independent parts:
+
+```text
+On track — room for more fun.
+Overspending — ease off discretionary spending.
+On track — savings ahead of target.
+Off track — prioritise savings.
+```
+
+- Part 1 communicates overall financial status; part 2 communicates the highest-priority compatible observation or action.
+- Colour only the status using the semantic success/warning/error palette; the wording must also communicate meaning without colour.
+- No separate glass card, icon or explanatory paragraph. Keep it on one line where possible; allow wrapping at narrow widths or large text sizes rather than truncating meaningful content.
+- The greeting and summary scroll out with the allocation ring when the calendar expands.
+- Use the user's preferred name when available, otherwise a generic greeting. Do not hard-code the example name.
+
+#### Rule-based financial insight engine
+
+Use a shared, local, deterministic `FinancialInsightEngine`, independent of widgets and persistence. No LLM, network service or machine learning dependency. It should be reusable in Home, Breakdown and Trends.
+
+Inputs: selected budget period and its progress, Living and Fun actuals/targets, Saving progress/target (using the existing money model), upcoming essential commitments, available funds, and spending history where reliable. Distinguish scheduled bills from discretionary spending; front-loaded rent must not automatically trigger a spending-pace warning.
+
+Evaluate all applicable rules, then choose an overall status by severity and one compatible insight by priority. Suggested descending status precedence:
+
+1. Financial shortfall: funds insufficient for essential commitments.
+2. Over budget: actual expenditure has exceeded a relevant spending allocation.
+3. At risk: projected overspending or upcoming commitments threaten the plan.
+4. Off track: savings behind schedule, without a higher-priority problem.
+5. On track: spending and savings consistent with the plan.
+6. Ahead of target: positive progress supported by the complete picture.
+
+Positive insights can coexist with negative statuses when useful, but cannot obscure urgent problems. Never recommend extra Fun spending unless remaining essentials and savings commitments are affordable. Do not treat unused Fun as an obligation to spend. For incomplete/stale data or zero targets, avoid unsupported conclusions and divide-by-zero; use a neutral fallback or suppress the relevant rule. For closed periods, use retrospective wording rather than suggesting spending in the past.
+
+#### Message library and variation
+
+Keep financial semantics separate from language. Each status and insight has a stable semantic ID, priority, compatibility constraints and a central list of equivalent phrases. Choose from approved alternatives only after the financial decision has been made.
+
+| Semantic meaning | Example interchangeable phrases |
+| --- | --- |
+| On track | On track; Looking good; Right on budget |
+| Over budget | Over budget; Overspending; Spending too much |
+| Savings ahead | savings ahead of target; ahead on savings; savings going strong |
+| Fun headroom | room for more fun; enjoy a little more; room for a treat |
+| Reduce spending | ease off spending; time to cut back; slow down a little |
+
+Target an initial library of approximately six core statuses, 20–25 insights and three phrase alternatives per meaning. Six statuses × 25 insights × 3 × 3 yields 1,350 theoretical combinations, before compatibility filtering; it is not a target for unique displayed messages.
+
+Select wording with a stable seed derived from local date, budget period and semantic status/insight IDs. The same financial state on the same day produces the same wording; meaningful changes update the message promptly. Language variation must never change severity, certainty, advice or financial meaning. Avoid contradictory, repetitive or grammatically incompatible combinations. Keep phrasing encouraging, concise and non-judgmental.
+
+#### Acceptance criteria
+
+- Multiple matching rules resolve deterministically; urgent shortfall/overspending cannot be hidden by positive insights.
+- A scheduled essential bill does not by itself cause a false pace warning.
+- Fun encouragement is blocked when future essential commitments, savings commitments or available funds are uncertain or insufficient.
+- Repeated evaluation with identical inputs and date returns identical wording; a new date can select a different equivalent phrase.
+- Test zero allocations, refunds, incomplete data, stale sync, historical periods and threshold boundaries.
+- Test message compatibility, colour-independent meaning and wrapping at accessibility text sizes.
+- Exact forecasting thresholds and complete phrase library are to be finalised during design; no Flutter implementation until the page designs are agreed.
+
 ---
 
 ## 3. Explorer
