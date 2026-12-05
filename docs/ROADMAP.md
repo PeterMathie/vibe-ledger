@@ -1,97 +1,29 @@
 # Roadmap
 
-## Phase 0 — semantic engine
+Reconciled 5 December 2026. Four primary pages statically designed. No Flutter runtime yet.
 
-Goal: prove the money model before polishing UI.
+## Phase 0 — feasibility and financial foundation
+- Spike strict-local read-only Monzo OAuth, category availability and history access; no backend or embedded secret.
+- Four lightweight layers: Presentation / Application / Domain / Data.
+- Encrypted local SQLite via replaceable SQLCipher adapter, key storage, mandatory native authentication, migration tests.
+- Source transaction importer, mappings/fades, global periods, ratio schedule, SQL net-activity and income queries.
+- Synthetic fixtures and normative acceptance tests.
 
-Deliver:
-- local database;
-- raw transaction fixture importer;
-- classification engine;
-- categories/super-categories;
-- monthly budget calculations;
-- saving contribution/withdrawal metrics;
-- exclusion logic;
-- automated tests from `ACCEPTANCE_SCENARIOS.md`.
+Exit: queries reconcile and key access/security design validated on both platforms; Monzo constraints understood. Fixture UI can proceed if live connection is blocked, but no live release.
 
-Exit criterion:
-All normative money-model scenarios pass against synthetic fixtures.
+## Phase 1 — design system and shell
+Shared tokens, Midnight/Daylight/System, lighting and Matte, accessible controls, navigation, reusable charts, state and data interfaces.
 
-## Phase 1 — local app with fake data
+## Phase 2 — fixture-driven pages
+Home and allocation ring/heatmap/progress; Breakdown read-only filtering/search; Trends signed charts, date ranges, gestures/rotation; Settings ratios/period/categories/preferences/privacy. No manual budgets or per-event editing.
 
-Deliver:
-- Home;
-- allocation editor;
-- runover visual;
-- heat map;
-- Explorer;
-- manual reclassification;
-- splits;
-- Trends;
-- deep-link/filter navigation.
+Exit: all four pages function offline using realistic synthetic history.
 
-Use seeded realistic data before touching live Monzo.
+## Phase 3 — live Monzo
+Read-only auth, immediate initial history, incremental reconciliation, expiry/reconnect, offline and failed sync, category mapping. Verify available fields and refresh restrictions; do not introduce a server.
 
-Exit criterion:
-The app can be evaluated end-to-end without a bank connection.
+## Phase 4 — release quality
+Run acceptance suite, native auth/key-gating, migration and backup exclusion tests, export/reset, real-device accessibility/contrast/gesture tests and performance profiling. No real financial data in fixtures/logs.
 
-## Phase 2 — Monzo read integration
-
-Deliver:
-- OAuth/auth prototype;
-- initial import;
-- incremental sync;
-- raw-source adapter;
-- merchant/category hints;
-- pot metadata where useful;
-- sync state UI.
-
-Exit criterion:
-Imported Monzo data produces the same model behaviour as fixtures.
-
-## Phase 3 — rules and search
-
-Deliver:
-- merchant rules;
-- deterministic transfer rules;
-- "Needs review";
-- search parser;
-- filter chips;
-- rule management.
-
-## Phase 4 — subscriptions
-
-Deliver:
-- manual subscription records;
-- deterministic recurring detection;
-- arbitrary billing interval;
-- monthly equivalent;
-- renewal intent;
-- renewal calendar/list;
-- optional reserve calculation.
-
-## Phase 5 — experimental views
-
-Deliver:
-- Money Map.
-
-Evaluate whether it earns a permanent dashboard position.
-
-## Later / explicit stretch
-
-- milestones/gamification;
-- richer recurring-cost predictions;
-- more natural query language without an LLM;
-- multi-bank / credit-card transaction import;
-- proper card purchase + repayment reconciliation;
-- optional notification system;
-- user-defined additional super-categories if real usage demands it.
-
-## Deliberately not planned until evidence exists
-
-- AI assistant;
-- automatic "financial health" scores;
-- automated pot-purpose alignment;
-- funding-source provenance;
-- investment portfolio performance;
-- social features.
+## Deferred extensions
+Subscription analysis, savings balances and emergency-fund tracking, forecasting, richer deterministic insights, Money Map, multi-bank access. Validate product scope separately. No synthetic expenses, embedded LLM, bank writes, cloud financial data, or user-controlled encryption bypass. Domain can grow as advanced processing becomes justified.
