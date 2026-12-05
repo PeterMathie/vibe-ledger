@@ -1,213 +1,75 @@
 # Data Model
 
-Technology-neutral logical schema. SQLite is the expected local persistence layer for a mobile beta.
+Logical SQLite schema, revised 5 December 2026. SQLCipher AES-256 is the initial encrypted storage implementation; access it through a replaceable encrypted-storage adapter. No cloud data store. Do not store derived historical targets as immutable values.
 
-## 1. `raw_transactions`
-
-Immutable-ish imported records.
+## 1. raw_transactions
 
 ```text
 id                    local UUID
-source                "monzo"
-source_transaction_id unique source ID
+source                monzo
+source_transaction_id
 source_account_id
 amount_minor          signed integer
 currency
 description
 merchant_id
 merchant_name
-source_category
-created_at
-settled_at
-raw_payload_json
+source_category_id    nullable stable bank category identity
+source_category_name  nullable
+created_at            source instant
+settled_at            nullable
+raw_payload_json      only if required; encrypted
 first_seen_at
 last_synced_at
-source_deleted        boolean
+source_deleted        boolean (only when source confirms deletion)
+UNIQUE(source, source_transaction_id)
 ```
 
-Unique constraint:
+Monzo updates are reconciled by idempotent upsert, never by user edit. Preserve original currency and timestamps. Validate category identity/availability against actual API; do not fabricate missing custom category information. Do not treat absent results in a partial sync as deletions.
+
+## 2. categories / mappings
 
 ```text
-(source, source_transaction_id)
-```
-
-## 2. `transaction_classifications`
-
-```text
-id
-raw_transaction_id
-event_type
-budget_scope          INCLUDED | EXCLUDED
-category_id nullable
-classification_source MANUAL | RULE | SUBSCRIPTION | TRANSFER_RULE | IMPORT_HINT | DEFAULT
-confidence
-counts_toward_budget_base boolean
-note nullable
-created_at
+source
+source_category_id
+display_name
+super_category        LIVING | FUN | SAVING | NULL
+is_income             reserved authoritative source Income category
+fade_start            nullable colour value/token
+fade_end              nullable colour value/token
 updated_at
+PRIMARY KEY(source, source_category_id)
 ```
 
-Only one active top-level classification per unsplit raw transaction.
+Source names/categories remain authoritative; mapping is local, entire category only. Null means Unassigned; no local category creation or per-transaction classifications/splits/rules. Reserved Income is budget-only, not mapped into the allocations. Uncategorised rows are ignored in financial views. Assignment generates and persists a pair suitable for the selected supercategory; reassignment replaces it; unassign clears it. Theme-specific presentation may adjust contrast without changing category identity. No colour-history table.
 
-## 3. `transaction_splits`
-
-```text
-id
-raw_transaction_id
-amount_minor_abs
-event_type
-budget_scope
-category_id
-classification_source
-note
-created_at
-updated_at
-```
-
-Invariant:
-sum split amounts = absolute raw amount.
-
-## 4. `super_categories`
+## 3. ratio schedule
 
 ```text
-id
-key       LIVING | SAVING | FUN
-name
-sort_order
-active
-```
-
-Beta ships with exactly three primary super-categories, but schema should not hard-code enum-only presentation forever.
-
-## 5. `categories`
-
-```text
-id
-name
-super_category_id
-icon nullable
-default_budget_scope
-active
-sort_order
-created_at
-updated_at
-```
-
-Example categories:
-
-Living:
-- Rent
-- Bills
-- Groceries
-- Transport
-- Subscriptions
-
-Saving:
-- House
-- Investments
-- Holiday saving
-- Emergency fund
-
-Fun:
-- Coffee
-- Shopping
-- Restaurants
-- Nights out
-- Cinema
-
-Exact seed list is user-editable.
-
-## 6. `classification_rules`
-
-```text
-id
-priority
-enabled
-match_type          merchant_id | merchant_name | description_regex | account | counterparty
-match_value
-result_event_type
-result_category_id nullable
-result_budget_scope nullable
-created_at
-updated_at
-```
-
-Rules must be deterministic and inspectable.
-
-## 7. `monthly_budgets`
-
-```text
-month_key           YYYY-MM primary key
-budget_base_minor
-budget_base_mode    AUTO | MANUAL
-living_ratio_bp     basis points
-saving_ratio_bp
+period_key            YYYY-MM
+living_ratio_bp
 fun_ratio_bp
-living_target_minor
-saving_target_minor
-fun_target_minor
-created_at
-updated_at
-closed_at nullable
-```
-
-Ratios total 10,000 basis points.
-
-Store derived target amounts to preserve historical intent even if calculation code changes.
-
-## 8. `income_adjustments`
-
-Optional explicit additions/subtractions to budget base.
-
-```text
-id
-month_key
-amount_minor_signed
-reason
-created_at
-```
-
-## 9. `subscriptions`
-
-```text
-id
-name
-merchant_match nullable
-billing_amount_minor
-billing_currency
-interval_months nullable
-interval_days nullable
-last_payment_date nullable
-next_expected_date nullable
-detection_state DETECTED | CONFIRMED | MANUAL
-renewal_intent COMMITTED | LIKELY | UNKNOWN | NOT_RENEWING
-category_id
-active
-created_at
+saving_ratio_bp
 updated_at
 ```
 
-Exactly one of interval_months/interval_days should normally be populated.
+Check each value >=0 and sum=10000. Implement effective ratio schedule with explicit period values and a forward-effective baseline/range representation (physical schema choice deferred). Past Home edit updates one period; Settings updates inclusive historical range; current Home edit sets current/future and replaces any future entries. Last edit wins. Use an atomic transaction. Suggested key is the start calendar month, unchanged when recurring start day changes; confirm naming/labeling. No manual budget amounts, income adjustments, cached frozen targets or event classification tables.
 
-## 10. `subscription_reserve_plans`
-
-Informational beta model.
+## 4. preferences
 
 ```text
-id
-subscription_id
-target_amount_minor
-target_currency
-reserved_amount_minor
-target_date
-enabled
-created_at
-updated_at
+budget_start_day       1..31, global
+theme                  MIDNIGHT | DAYLIGHT | SYSTEM
+material               FOLLOW_DAY | RANDOMISED | FIXED | MATTE
+motion                 SYSTEM | FULL | REDUCED
+contrast               SYSTEM | STANDARD | ENHANCED
+haptics_enabled
+auto_sync_enabled
 ```
 
-This table does not create synthetic spend transactions.
+No security-disable switch. Authentication is mandatory.
 
-## 11. `sync_state`
+## 5. sync_state
 
 ```text
 source
@@ -216,43 +78,21 @@ last_successful_sync_at
 latest_seen_transaction_time
 initial_history_complete
 auth_state
-last_error nullable
+last_error_sanitised
 ```
 
-## 12. Suggested indexes
+OAuth credentials and database keys never reside in ordinary preferences or plaintext SQLite. Use platform-protected key storage; see AGENTS.md.
 
-- raw_transactions(created_at)
-- raw_transactions(merchant_id)
-- raw_transactions(description)
-- transaction_classifications(event_type)
-- transaction_classifications(category_id)
-- categories(super_category_id)
-- classification_rules(priority, enabled)
-- subscriptions(next_expected_date)
+## 6. Query design
 
-## 13. Derived query views
+SQL-first: parameterised queries/views for scoped transaction lists, totals, net category/supercategory actuals, Income, daily Living+Fun net expenditure, time buckets and derived targets. Reuse one filtering contract (dates, category, supercategory, merchant, amount, currency). Preserve sign, group by currency. Use integer minor units; handle zero targets explicitly and deterministic target rounding. Domain owns the rules; data implements efficient SQL equivalents, with contract tests, not duplicated calculation engines.
 
-Recommended views/materialised query functions:
+Suggested indexes: transactions(source_account_id, created_at), transactions(source_category_id, created_at), transactions(merchant_id, created_at), transactions(created_at, amount_minor), mapping(super_category). Profile on realistic history; add indexes only as needed. Chart bucket boundaries are selected by application/domain and queried in SQL, not full-history Dart scans.
 
-```text
-v_effective_transactions
-v_monthly_super_category_actuals
-v_monthly_category_actuals
-v_daily_included_spend
-v_monthly_saving_metrics
-v_subscription_monthly_equivalent
-```
+## 7. Deferred subscription data
 
-### `v_monthly_saving_metrics`
+Existing subscription metadata/intervals/renewal intent and optional reserve calculations are future extensions; no synthetic transactions. No savings balance tracking in initial four-screen build.
 
-Must expose separately:
+## 8. Security and migration
 
-```text
-saving_contributions
-saving_withdrawals
-net_savings_movement
-saving_target
-saving_target_progress
-```
-
-Never collapse these into one ambiguous figure.
+Encrypt database, journals and related persistent data; verify platform behaviour. Random per-install 256-bit key, securely wrapped/stored using device-protected credentials. Require native authentication before key access, lock on background, release sensitive in-memory state where feasible, obscure app-switcher snapshot. Exclude sensitive files from cloud backups. No sensitive logs, crash payloads, telemetry or network storage. Version encryption/schema and test re-encryption migrations, interrupted migrations and rollback/recovery without plaintext copies. Do not promise protection against a fully compromised unlocked OS. Exports are explicit local actions, with clear warning before plaintext export/share. Reset destroys local data and key material, including tokens; disconnect retains history. Test both platforms; implementation/library choice and key-gating details remain engineering gates.
