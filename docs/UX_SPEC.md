@@ -278,7 +278,7 @@ Runtime: test 44pt/48dp accessible touch targets (including modal close, non-ove
 
 ### 4.8 Design delivery
 
-3.2 specification; 3.3 chart foundations; 3.4 time navigation; 3.5 portrait; 3.6 landscape; 3.7 date range modal; 3.8 interaction states and motion specification; 3.9 static regression/accessibility; 3.10 documentation and design handoff. No Flutter implementation until all page designs are agreed. Settings next.
+3.2 specification; 3.3 chart foundations; 3.4 time navigation; 3.5 portrait; 3.6 landscape; 3.7 date range modal; 3.8 interaction states and motion specification; 3.9 static regression/accessibility; 3.10 documentation and design handoff. No Flutter implementation until all page designs are agreed. Settings is specified in the Phase 4 section below.
 
 ---
 
@@ -367,3 +367,33 @@ Minimal.
 - runover can add rows without celebratory/confetti animation;
 - no pulsing red alarms;
 - respect reduced-motion preference.
+
+---
+
+## Settings — phase 4 agreed design
+
+Seven views: landing plus Account & syncing, Appearance, Categories, Budget preferences, Accessibility & feedback, and Privacy & data. Fixed shared navigation; scrollable subpage content; back returns to Settings. Both Midnight and Daylight, Pixel 9a and iPhone 15 Pro. Controls retain stable descriptions and dimensions on selection; text reflows for accessibility.
+
+### Account & syncing
+Connected, never connected, manually disconnected, expired authorisation, importing and sync failure. Show last successful sync, automatic sync preference, manual sync and disconnect. External Monzo authorisation and immediate initial history import; no in-app credential collection. Disconnect retains local history and preferences. Disable unavailable actions. Sync scheduling and secure token renewal remain architecture gates; see MONZO_INTEGRATION.
+
+### Appearance
+Midnight / Daylight / System. Four lighting modes: Follow the day (solar azimuth/elevation using coarse location/local time, diffuse night backlighting), Randomised (stable seed, reflections along perimeter only), Fixed (proposed upper-left), Matte (no directional reflection, increased surface opacity, uniform readable edges and category fills). Randomised is the existing default. No intensity/angle sliders. Live preview uses existing ring and progress card. Matte is independent of theme, not a duplicate screen family; contrast remains independent.
+
+### Categories
+Bank categories remain authoritative; map whole categories to Living, Fun or Saving, or Unassigned. Four wrapping PillGroup drop zones, pool last; drag between any zones or select then choose a zone as keyboard/accessibility alternative. Changes save automatically, apply to historical and future records, and do not edit monthly budget targets. No chevrons, per-category edit modal or local category creation. Existing merchant/transaction classification rules are not exposed in this screen; reconcile older specification separately.
+
+### Budget preferences
+Independently configurable monthly budget value and allocation ratios. Reuse the complete Home AllocationEditor for ratios, including its labels, drag handles and locks. Each field has Default and inclusive Date range, own Apply, and separate month selector. Single-month editing is on Home (past/present/future); each field is persisted independently. Default seeds future periods; existing historical values must not be silently changed. Bulk range explicitly replaces only the selected field in its range, with affected count and confirmation for overrides (proposed). Never replace the other field. Income remains separate from the intentionally configured budget value. Existing MONEY_MODEL income-plus-adjustment formula needs a defined migration/override precedence before runtime implementation.
+
+Monthly start day: shared calendar popup in recurring-day mode, numbers 1–31 only; selected day clamped to last day in short months. Separate month-range picker uses month/year selection. No dropdown for start day. Recommended period rule: preserve closed historical periods, apply changes prospectively at a non-overlapping boundary; exact transition/migration and labeling must be decided in money model before Flutter.
+
+### Accessibility & feedback
+Motion System / Full / Reduced; haptic feedback switch; contrast System / Standard / Enhanced with existing BudgetProgressCard preview. Stable descriptive text; no layout jump from selection. Respect OS text scaling and screen-reader support. Reduced motion and enhanced contrast must work with every material mode. Runtime contrast and haptic behaviour not proven in Figma.
+
+### Privacy & data
+Biometric lock uses native device authentication. Export transaction history, budgets, mappings (CSV/JSON proposed), device share sheet. Delete imported transactions (retain preferences; sync may reimport) or reset all data including connection and preferences; explicit confirmation using DELETE or RESET. No in-app storage credentials; secure token storage. Authentication, export and deletion are runtime actions; broker retention/revocation still depends on architecture.
+
+### Static and runtime acceptance
+
+Shared navigation, buttons, control surfaces, segmented controls, calendar cells, grid base, PillGroup, category filter pills, GlassCard and GlassModalShell. Settings-specific shared switch and navigation row masters. Four device/theme configurations × seven canonical views = 28. Modal and state board has 14 themed modal specimens and eight connection-state cards. No live drag-and-drop, OAuth, biometric, export, deletion, or state persistence verified in Figma. Test actual accessibility, text scaling, touch regions, scroll safe areas, drag alternatives and material contrast at implementation.
