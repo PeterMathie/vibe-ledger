@@ -1,270 +1,69 @@
 # Build Backlog
 
-Ticket IDs are stable references for implementation agents.
-
-## Epic A — Domain and persistence
-
-### BL-001 — Money primitive
-Implement integer-minor-unit money type with currency.
-
-Acceptance:
-- no binary floating-point arithmetic for money;
-- addition/subtraction requires same currency;
-- display formatting is locale-aware;
-- tests include GBP and USD.
-
-### BL-002 — Domain enums
-Implement event types, budget scope, classification source and confidence.
-
-Acceptance:
-- matches `MONEY_MODEL.md`;
-- serialisable to local DB;
-- unknown future enum values fail safely.
-
-### BL-003 — Local schema
-Implement schema/migrations from `DATA_MODEL.md`.
-
-Acceptance:
-- fresh install works;
-- migration tests exist;
-- unique source transaction constraint enforced.
-
-### BL-004 — Fixture importer
-Load synthetic raw bank events from `/fixtures`.
-
-Acceptance:
-- idempotent import;
-- no classification side effects inside importer.
-
-## Epic B — Classification engine
-
-### BL-005 — Effective classification
-Resolve one effective classification per raw event.
-
-Precedence:
-manual > rule > subscription > transfer rule > import hint > default.
-
-### BL-006 — Manual reclassification
-Allow user override of type/category/scope.
-
-Acceptance:
-- recalculates affected aggregates immediately;
-- preserves raw event;
-- stores audit timestamps.
-
-### BL-007 — Merchant rules
-Create/edit/disable deterministic merchant rules.
-
-Acceptance:
-- user can apply future-only rule;
-- existing manual overrides are never overwritten.
-
-### BL-008 — Split transactions
-Support category/type/scope splits.
-
-Acceptance:
-- split amounts sum exactly to raw amount;
-- UI blocks invalid remainder;
-- aggregates use splits instead of parent classification.
-
-### BL-009 — Needs Review
-Surface low-confidence/unclassified events.
-
-Acceptance:
-- does not block dashboard;
-- review queue filter exists.
-
-## Epic C — Budget engine
-
-### BL-010 — Budget base
-Calculate month budget base from eligible Income + manual adjustment.
-
-Acceptance:
-- saving withdrawals do not count;
-- reimbursements/refunds do not count by default.
-
-### BL-011 — Monthly allocation
-Implement monthly ratios and £ targets.
-
-Acceptance:
-- ratios total 100%;
-- current month editable;
-- historical months retain stored targets.
-
-### BL-012 — Living/Fun actuals
-Aggregate included Spend by super-category.
-
-### BL-013 — Saving metrics
-Expose:
-- contributions;
-- withdrawals;
-- target progress;
-- net savings movement.
-
-Acceptance:
-- B4/B5 scenarios pass exactly.
-
-### BL-014 — Refund/reimbursement offsets
-Implement category offsets and optional original-transaction linking.
-
-## Epic D — Home
-
-### BL-015 — Allocation control
-Interactive 3-way allocation UI.
-
-Acceptance:
-- drag + numeric alternative;
-- live £ target updates;
-- reset to default;
-- accessible without drag.
-
-### BL-016 — Super-category status cards
-Show target, actual, remaining/over, percentage.
-
-Saving card uses contribution semantics plus net movement.
-
-### BL-017 — Wrapping runover bar
-Implement one line per 100% target.
-
-Acceptance:
-- G1–G4;
-- huge values retain proportional scroll height;
-- row rendering virtualised beyond a sensible threshold;
-- exact amount remains visible.
-
-### BL-018 — Heat map
-Implement calendar heat map from included Living + Fun spend.
-
-Acceptance:
-- H1–H6;
-- continuous colour scale;
-- day tap deep-links to Explorer.
-
-## Epic E — Explorer
-
-### BL-019 — Explorer shell
-Filtered summary + category breakdown + transaction list.
-
-### BL-020 — Deep-link filter contract
-Support navigation payloads:
-- exact date;
-- month;
-- super-category;
-- category;
-- merchant;
-- subscription.
-
-### BL-021 — Transaction editor
-Category/type/scope/split/rule controls.
-
-### BL-022 — Structured filters
-UI filters for period, category, super-category, merchant, amount, event type and subscription status.
-
-### BL-023 — Deterministic search parser
-Parse supported phrases into visible filter chips.
-
-Acceptance:
-- J1–J3;
-- no opaque/invented semantics.
-
-## Epic F — Trends
-
-### BL-024 — Single-super-category stacked chart
-Monthly stacked bars + stored target overlay.
-
-### BL-025 — Multi-super-category chart
-Grouped stacked bars.
-
-### BL-026 — Single-category trend
-Unstacked category series.
-
-### BL-027 — Trends → Explorer
-Chart selection deep-links with exact filters.
-
-## Epic G — Subscriptions
-
-### BL-028 — Subscription CRUD
-Manual create/edit/disable.
-
-### BL-029 — Monthly equivalent
-Calculate arbitrary billing interval equivalents.
-
-### BL-030 — Recurrence detector
-Suggest likely recurring charges using deterministic merchant/amount/interval heuristics.
-
-Acceptance:
-- suggestion only;
-- user confirmation required.
-
-### BL-031 — Renewal intent
-Committed / likely / unknown / not renewing.
-
-### BL-032 — Optional reserve calculator
-Calculate required monthly reserve without creating synthetic spending.
-
-## Epic H — Monzo
-
-### BL-033 — Monzo raw adapter
-Map source payloads into raw transaction schema.
-
-Acceptance:
-- domain engine has no Monzo-specific dependency.
-
-### BL-034 — Auth spike
-Prototype strict-local and thin-broker OAuth approaches.
-
-Deliverable:
-- short decision record with security/UX trade-off;
-- no production auth implementation until decision is made.
-
-### BL-035 — Initial history sync
-Import historical transactions immediately after auth.
-
-### BL-036 — Incremental sync
-Idempotent upsert and sync cursor/state.
-
-### BL-037 — Pot metadata
-Import pot identity/balance metadata where available without assuming semantic meaning.
-
-## Epic I — Experimental
-
-### BL-038 — Money Map
-Sankey-like visual based on existing aggregates.
-
-Acceptance:
-- hidden/experimental entry;
-- no new accounting semantics introduced.
-
-## Epic J — Quality
-
-### BL-039 — Acceptance suite
-Turn `ACCEPTANCE_SCENARIOS.md` into automated tests.
-
-### BL-040 — Data export/wipe
-Export local classifications and wipe local data.
-
-### BL-041 — Offline behaviour
-All analytics work from local DB while offline.
-
-### BL-042 — Accessibility pass
-Keyboard/screen-reader/touch target/colour-independence checks.
+Stable ticket IDs retained where practical. Revised 5 December 2026. Superseded features are retired, not silently reinterpreted. See MONEY_MODEL, DATA_MODEL, AGENTS and ACCEPTANCE_SCENARIOS for normative rules.
+
+## A — Foundation
+- BL-001 Money primitive: signed integer minor units, explicit currency; deterministic ratio rounding.
+- BL-002 Lightweight domain: period boundary rules, ratio validation/scope, target edge cases and testable invariants. No event-type enum engine.
+- BL-003 Encrypted local schema/migrations: SQLCipher, replaceable adapter, unique source ID, query indexes, native key access.
+- BL-004 Synthetic fixture importer: idempotent; no real transaction data.
+
+## B — Category mapping
+- BL-005 Source category mapping: Income reserved; Living/Fun/Saving or Unassigned; mapping joins retrospectively.
+- BL-006 Category settings: shared wrapping pills, drag/tap alternatives; generate two-colour fade on assignment, regenerate when moved, neutral unassigned. No manual colours.
+- BL-007 Retired — merchant rules.
+- BL-008 Retired — split transactions.
+- BL-009 Retired — per-transaction Needs Review; use Unassigned category pool.
+
+## C — Budget and query engine
+- BL-010 SQL income-derived budget; no manual value or forecast. Confirm negative-income target edge.
+- BL-011 Ratio schedule: historical single/range edits and current-forward overwrite; latest wins; global recurring start day and short months; confirm start-month key.
+- BL-012 SQL Living/Fun net expenditure, parameterised scope and date queries.
+- BL-013 SQL Saving net expenditure, same signed rule; no gross-progress metric.
+- BL-014 Signed credits naturally offset category expenditure, no refund linkage; source Income credits increase budget.
+
+## D — Home
+- BL-015 Inherited allocation editor, handles and accessible numeric alternative; current/past scope rules; income-derived £ labels.
+- BL-016 Target/actual/remaining, signed percentage, zero target infinity handling.
+- BL-017 Runover rows and virtualisation; negative fill empty; finite zero-target visuals.
+- BL-018 Net Living/Fun heatmap, exact-day drill-down, actual period duration.
+ 
+## E — Breakdown
+- BL-019 Read-only shell, category/transaction lists, summaries.
+- BL-020 Filter contract: date, budget period, supercategory, category, merchant, amount, currency.
+- BL-021 Read-only transaction details; former transaction editor retired.
+- BL-022 Structured filters; no type/split/scope override.
+- BL-023 Deterministic search parser; visible filters, no LLM.
+
+## F — Trends
+- BL-024 Supercategory stacked series; no target overlay.
+- BL-025 Overview signed stacked Living/Fun/Saving.
+- BL-026 Single category, date range and interval selection.
+- BL-027 In-place drill-down, inline bar inspection, rotation and scope preservation; chart/list/total reconciliation.
+
+## G — Deferred subscription features
+- BL-028–032 Deferred: subscription records, arbitrary interval equivalent, recurrence suggestions, renewal intent and reserve calculator; not initial release.
+
+## H — Monzo
+- BL-033 Read-only source adapter; verify category availability, preserve raw signed data.
+- BL-034 Strict-local OAuth spike before committing to live integration; no broker, no embedded confidential secret. Verify history access and reauthorisation.
+- BL-035 Immediate initial history, pagination and honest completeness.
+- BL-036 Incremental idempotent reconciliation; last success and error state; offline.
+- BL-037 Optional source pot metadata only if exposed and useful; no inferred event types.
+
+## I — Deferred
+- BL-038 Money Map deferred.
+
+## J — Quality and security
+- BL-039 Acceptance suite: SQL fixtures plus lightweight domain tests, all normative scenarios.
+- BL-040 Local export (warning for plaintext/share), delete history, reset key/data/tokens, disconnect retains history.
+- BL-041 Offline analytics and sync failure.
+- BL-042 Real-device accessibility, contrast, gestures, text scaling.
+- BL-043 Modular encryption and native authentication: AES-256, unique random key, Keychain/Keystore, biometrics or native PIN/passcode; mandatory auth gates key; lock on background; obscure app-switcher. Verify actual platform capabilities.
+- BL-044 No backups, sensitive logging or telemetry; tested encryption migration and recovery; no custom cryptography.
+- BL-045 Design system: shared Figma components, tokens, dynamic lighting and Matte, navigation, responsive shell.
+- BL-046 Settings implementation: account, appearance, categories, historical ratios and global start, accessibility, privacy with no security toggle. Remove obsolete Figma privacy toggle.
+- BL-047 Performance/query plan profiling, cross-page regression, deterministic financial insight rules only where data supports them.
 
 ## Build order
-
-Recommended critical path:
-
-```text
-001 → 004
-005 → 014
-039
-019 → 023
-015 → 018
-024 → 027
-028 → 032
-034
-033 → 037
-038
-040 → 042
-```
-
-The Monzo integration deliberately comes after the semantic engine and fixture-driven app.
+BL-034 feasibility spike early, parallel with BL-001–004, 043–044 and query contracts. Then BL-005–006, 010–014, 039, 045; fixture-driven Home, Breakdown, Trends and Settings; live Monzo BL-033,035–037; release gates BL-040–044,047. No Flutter implementation claimed by these documentation changes.
