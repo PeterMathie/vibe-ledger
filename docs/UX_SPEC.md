@@ -1,6 +1,6 @@
 # UX Specification
 
-> **Current design reference:** [Home & Breakdown design handoff](DESIGN_HANDOFF.md) records the approved Figma designs and shared component contracts. Where older Home, Explorer or Search proposals below conflict with the handoff, the handoff takes precedence for those pages. The financial insight engine in §2.6 remains applicable. Trends has completed its static design handoff; Settings remains pending. See §4 for the current Trends requirements.
+> **Current design reference:** [Home & Breakdown design handoff](DESIGN_HANDOFF.md) records the approved Figma designs and shared component contracts. Where older Home, Explorer or Search proposals below conflict with the handoff, the handoff takes precedence for those pages. The financial insight engine in §2.6 remains applicable. All four primary pages have completed static design. Financial and security rules updated 5 December 2026; MONEY_MODEL takes precedence for semantics. See §4 for Trends.
 
 ## 1. Design principles
 
@@ -36,8 +36,8 @@ Requirements:
 - total locked to 100%;
 - drag boundaries;
 - tap to enter exact percentage;
-- Reset to default allocation;
-- changes affect current month only unless user chooses "set as future default."
+- historical Home edits affect only selected period; current Home edits affect current and all future periods;
+- income amount is derived, not editable.
 
 ### 2.3 Super-category cards
 
@@ -57,9 +57,9 @@ Fun:
 
 Saving:
 ```text
-£720 contributed / £900 target
+£720 net saving / £900 target
 £180 to go
-Net savings movement: -£430
+80%
 ```
 
 ### 2.4 Runover
@@ -71,7 +71,7 @@ Tap card/runover:
 
 ### 2.5 Heat map
 
-Calendar month grid.
+Calendar grid for the selected budget period (which may span calendar months).
 
 Must:
 - show date number;
@@ -104,7 +104,7 @@ Off track — prioritise savings.
 
 Use a shared, local, deterministic `FinancialInsightEngine`, independent of widgets and persistence. No LLM, network service or machine learning dependency. It should be reusable in Home, Breakdown and Trends.
 
-Inputs: selected budget period and its progress, Living and Fun actuals/targets, Saving progress/target (using the existing money model), upcoming essential commitments, available funds, and spending history where reliable. Distinguish scheduled bills from discretionary spending; front-loaded rent must not automatically trigger a spending-pace warning.
+Inputs: selected budget period and its progress, Living and Fun actuals/targets, net Saving actual/target (using MONEY_MODEL), upcoming essential commitments, available funds, and spending history where reliable. Distinguish scheduled bills from discretionary spending; front-loaded rent must not automatically trigger a spending-pace warning.
 
 Evaluate all applicable rules, then choose an overall status by severity and one compatible insight by priority. Suggested descending status precedence:
 
@@ -141,7 +141,7 @@ Select wording with a stable seed derived from local date, budget period and sem
 - Repeated evaluation with identical inputs and date returns identical wording; a new date can select a different equivalent phrase.
 - Test zero allocations, refunds, incomplete data, stale sync, historical periods and threshold boundaries.
 - Test message compatibility, colour-independent meaning and wrapping at accessibility text sizes.
-- Exact forecasting thresholds and complete phrase library are to be finalised during design; no Flutter implementation until the page designs are agreed.
+- Exact thresholds and phrase library remain implementation gates; suppress insights requiring forecasts, balances or commitments not available in the initial app.
 
 ---
 
@@ -152,8 +152,8 @@ Explorer is the central detail screen.
 ### 3.1 Header summary
 
 For active filters:
-- total included spend;
-- total excluded spend if non-zero;
+- net expenditure for mapped categories in active scope;
+- unassigned categories omitted from default views;
 - transaction count;
 - selected period;
 - selected category/super-category if applicable.
@@ -182,33 +182,11 @@ Each row:
 - amount;
 - category;
 - super-category indicator;
-- type indicator if not ordinary Spend;
-- excluded badge if excluded.
+- signed amount and bank category; no inferred event types or per-event exclusion.
 
-### 3.4 Transaction editor
+### 3.4 Read-only transaction details
 
-Actions:
-- category;
-- event type;
-- budget scope include/exclude;
-- split;
-- note;
-- remember rule;
-- undo.
-
-Avoid exposing accounting jargon unless necessary. Suggested user-facing type labels:
-
-```text
-Purchase
-Income
-Put into savings
-Taken from savings
-Transfer between my accounts
-Refund
-Reimbursement
-Credit-card payment
-Ignore / neutral
-```
+No category/type editing, split, exclusion, merchant rule or notes. Correct transactions in Monzo. Whole-category mappings are edited in Settings.
 
 ---
 
@@ -258,7 +236,7 @@ Aim ~12–16 portrait and ~24–31 landscape buckets, allowing natural exception
 
 Use neutral GlassCard without coloured ambient background fades; retain category-bound translucent bars, subtle glass reflections, and 1px high-contrast inside outlines. Approximately 80% bar width, 20% horizontal gap, no gaps within stacks. Neutral gridlines, natural time labels and stable category order; no invented category palette. Use FinancialMetric for scoped totals. Y axis includes zero and fits tallest positive and deepest negative stacks separately, not individual segments. Aim four–six grid intervals using nice steps 1, 2, 2.5, 5 × powers of ten; minimum £1 for GBP. Round bounds outward. Empty state keeps a usable axis and honest messaging. Refunds may extend below zero; no clipping or misleading netted heights. Preserve exact values in summaries and accessible readouts.
 
-Use canonical money model: Living/Fun net included spending, refunds reduce expenditure; Saving gross included contributions, withdrawals not income, net movement secondary; transfers neutral. Overview combines primary series without treating saving as consumption. Excluded/neutral records must not silently enter included totals. Aggregate integer minor units from one scoped/time-filtered dataset for bars, list and totals. Reconcile algebraic sum of positive/negative stacks, not rounded labels. Figma values are illustrative; do not persist them. No new include-excluded control unless separately agreed.
+Use canonical MONEY_MODEL: Living, Fun and Saving net expenditure from signed transactions. Income determines the budget but is not an allocation series; unassigned categories do not enter default financial totals. SQL aggregates integer minor units for bars, list and totals from one scoped dataset. Positive and negative stacks reconcile algebraically. No per-event classification, refund linking or include-excluded control. Figma sample data is illustrative.
 
 ### 4.5 Date range modal
 
@@ -282,7 +260,7 @@ Runtime: test 44pt/48dp accessible touch targets (including modal close, non-ove
 
 ---
 
-## 5. Subscriptions
+## 5. Deferred subscriptions (not initial build)
 
 ### 5.1 Summary
 
@@ -342,15 +320,14 @@ Never hide the interpreted query.
 ### No transactions yet
 Explain sync requirement and show one clear action.
 
-### Unclassified transactions
-Show "Needs review" count, but do not block the dashboard.
+### Unassigned transactions
+Keep imported records locally; omit from default financial views. Map whole bank categories in Settings; no per-transaction review queue.
 
 ### Target = £0
-Do not divide by zero.
-Show actual amount and "No target set."
+Positive actual: ∞% and full bar (finite rendering); negative actual: −∞% and empty bar; both zero: — and empty bar. Never divide by zero.
 
-### Negative category actual from refunds
-Allow it; label clearly.
+### Negative category actual
+Display signed net value; empty progress fill, true remaining allowance. Trends can show negative values.
 
 ### Huge runover
 Virtualise.
@@ -381,18 +358,18 @@ Connected, never connected, manually disconnected, expired authorisation, import
 Midnight / Daylight / System. Four lighting modes: Follow the day (solar azimuth/elevation using coarse location/local time, diffuse night backlighting), Randomised (stable seed, reflections along perimeter only), Fixed (proposed upper-left), Matte (no directional reflection, increased surface opacity, uniform readable edges and category fills). Randomised is the existing default. No intensity/angle sliders. Live preview uses existing ring and progress card. Matte is independent of theme, not a duplicate screen family; contrast remains independent.
 
 ### Categories
-Bank categories remain authoritative; map whole categories to Living, Fun or Saving, or Unassigned. Four wrapping PillGroup drop zones, pool last; drag between any zones or select then choose a zone as keyboard/accessibility alternative. Changes save automatically, apply to historical and future records, and do not edit monthly budget targets. No chevrons, per-category edit modal or local category creation. Existing merchant/transaction classification rules are not exposed in this screen; reconcile older specification separately.
+Bank categories authoritative. Four wrapping PillGroup drop zones (Living, Fun, Saving, Unassigned); reserved Income defines budget. Shared 34px category pill, mapped categories show two-colour gradient outline; automatically generate on assignment, retain until moved, regenerate on reassignment, neutral unassigned. No user colour editor or historical palettes. Current mapping/fade applies retrospectively. Drag or select then choose a group. Auto-save, no per-event changes.
 
 ### Budget preferences
-Independently configurable monthly budget value and allocation ratios. Reuse the complete Home AllocationEditor for ratios, including its labels, drag handles and locks. Each field has Default and inclusive Date range, own Apply, and separate month selector. Single-month editing is on Home (past/present/future); each field is persisted independently. Default seeds future periods; existing historical values must not be silently changed. Bulk range explicitly replaces only the selected field in its range, with affected count and confirmation for overrides (proposed). Never replace the other field. Income remains separate from the intentionally configured budget value. Existing MONEY_MODEL income-plus-adjustment formula needs a defined migration/override precedence before runtime implementation.
+Historical allocation ratios and recurring budget start day only. Existing Home AllocationEditor instance: labels percentages only, empty centre, no lock toggle, always-editable handles. Inclusive past period range, Apply replaces selected ratios (latest edit wins). No manual amount or default selector. Home keeps money labels from income-derived budget. Current Home edit propagates forward; past Home edit only one period.
 
-Monthly start day: shared calendar popup in recurring-day mode, numbers 1–31 only; selected day clamped to last day in short months. Separate month-range picker uses month/year selection. No dropdown for start day. Recommended period rule: preserve closed historical periods, apply changes prospectively at a non-overlapping boundary; exact transition/migration and labeling must be decided in money model before Flutter.
+Recurring day 1–31 via calendar, clamp to last valid day in short months; applies to all historical/current/future periods. Transactions may move when recalculated. Month range picker for historical edits.
 
 ### Accessibility & feedback
 Motion System / Full / Reduced; haptic feedback switch; contrast System / Standard / Enhanced with existing BudgetProgressCard preview. Stable descriptive text; no layout jump from selection. Respect OS text scaling and screen-reader support. Reduced motion and enhanced contrast must work with every material mode. Runtime contrast and haptic behaviour not proven in Figma.
 
 ### Privacy & data
-Biometric lock uses native device authentication. Export transaction history, budgets, mappings (CSV/JSON proposed), device share sheet. Delete imported transactions (retain preferences; sync may reimport) or reset all data including connection and preferences; explicit confirmation using DELETE or RESET. No in-app storage credentials; secure token storage. Authentication, export and deletion are runtime actions; broker retention/revocation still depends on architecture.
+Mandatory OS authentication (fingerprint or secure face recognition according to native preference, device PIN/passcode fallback). Remove optional biometric toggle from Figma; no way to disable security. Lock on background, obscure app switcher; gate key access. Local-only AES-256 encrypted DB and secure tokens, no cloud backups or telemetry. Explicit local export with warning before plaintext/share; delete imported history retaining preferences or reset all local data/credentials with confirmation. Sync may reimport deleted history. Native behaviour remains runtime gate.
 
 ### Static and runtime acceptance
 
