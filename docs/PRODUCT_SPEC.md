@@ -46,7 +46,7 @@ The beta must let the user:
 - Set and edit monthly allocation ratios.
 - See current target, actual and remaining/over amount for every super-category.
 - See when spending occurs through a calendar heat map.
-- Drill from any dashboard/trend visual into the exact matching transactions.
+- Trace dashboard and trend aggregates to matching transactions through contextual lists and Breakdown.
 - See category and super-category behaviour over time.
 - Search/filter the local transaction database.
 - Track subscriptions with arbitrary billing intervals and a monthly equivalent.
@@ -179,40 +179,28 @@ Contains:
 - include/exclude override;
 - rule creation.
 
-All other views deep-link into Explorer with filters.
+Home and other applicable views deep-link into Breakdown/Explorer with filters; Trends drills down within its own scope hierarchy.
 
 Examples:
 
 - Heat-map day → `date = 2026-09-19`
 - Fun runover → `month = current AND super_category = Fun`
-- September Shopping stack → `month = 2026-09 AND category = Shopping`
+- September Shopping in Trends → in-place category view with September date range
 - Subscription → `subscription_id = X`
 
 ### 5.3 Trends
 
-Purpose: **How has this changed over time?**
+Purpose: **How has financial activity changed over time?**
 
-Primary visual:
+Trends is a graph-first historical explorer rather than a budget target comparison.
 
-- x-axis = months;
-- one selected super-category = one stacked bar per month;
-- bar height = actual value;
-- stack segments = categories within that super-category;
-- target overlay = the target recorded for that month.
+- Single-select Overview / Living / Fun / Saving. Overview stacks supercategories, each supercategory stacks its categories, and a category shows one series.
+- Arbitrary date range with calendar-aligned Week / Month / Year presets and Custom; previous/next step by the selected period. Pinch zoom from six hours to all available history, and horizontal pan.
+- Portrait contextual category or read-only transaction list; tapping a category drills down in place. Landscape prioritises the chart with a wrapping category legend, no transaction list or bottom navigation. Rotation preserves scope and range.
+- Select a bar to inspect its interval and value inline. No interval detail modal, budget targets or permanent category/transaction toggle.
+- Aggregate using the canonical financial model: net included spending for Living/Fun, gross included saving contributions for Saving, neutral transfers; all chart segments and totals reconcile to the same transaction dataset.
 
-For multiple selected super-categories:
-
-- use grouped stacked bars;
-- one bar per selected super-category per month;
-- each bar remains stacked by its categories;
-- each super-category retains its own target.
-
-For one selected category:
-
-- remove stacking;
-- show the category total per month.
-
-Selecting a bar/segment opens Explorer with the matching filters.
+See [UX_SPEC §4](UX_SPEC.md#4-trends) and [DESIGN_HANDOFF](DESIGN_HANDOFF.md) for final design and implementation requirements.
 
 ### 5.4 Subscriptions
 
