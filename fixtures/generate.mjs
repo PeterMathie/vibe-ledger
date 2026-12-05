@@ -1,7 +1,8 @@
 // Synthetic fixtures only. Run with Node 18+; no dependencies or network.
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-function generate(seed=20261205, stressCount=100000) {
+import {pathToFileURL} from 'node:url';
+export function generate(seed=20261205, stressCount=100000) {
   // Pure deterministic fixture generator, no network, personal data or credentials.
   let state=seed>>>0, seq=0;
   const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
@@ -83,6 +84,7 @@ function generate(seed=20261205, stressCount=100000) {
   const stress=Array.from({length:stressCount},(_,i)=>tx("stress_"+String(i).padStart(7,"0"),start+(i%1090)*ms+Math.floor(i/1090)*1000,-(i%10000+1),i%2?"groceries":"shopping","PERFORMANCE FIXTURE"));
   return {seed,as_of:"2026-12-05",timezone:"Europe/London",categories,mapping,history:{transactions:history},cases,sync,stress:{transactions:stress}};
 }
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
 const out=resolve(process.argv[2] ?? 'fixtures/generated');
 const seed=Number(process.argv[3] ?? 20261205);
 const stressCount=Number(process.argv[4] ?? 100000);
@@ -92,3 +94,5 @@ mkdirSync(out,{recursive:true});
 function save(name,value){writeFileSync(resolve(out,name),JSON.stringify(value,null,2)+'\n');}
 save('history.json',data.history);save('edge-cases.json',data.cases);save('sync.json',data.sync);save('stress.json',data.stress);save('catalog.json',{seed:data.seed,as_of:data.as_of,timezone:data.timezone,categories:data.categories,mapping:data.mapping});
 console.log(JSON.stringify({output:out,transactions:data.history.transactions.length,edgeCases:data.cases.length,stress:data.stress.transactions.length}));
+
+}
