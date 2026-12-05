@@ -1,0 +1,1030 @@
+[
+  {
+    "name": "net_normal",
+    "request": {
+      "account_id": "acc_fixture_net_normal",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 1,
+      "ratios_bp": {
+        "LIVING": 5000,
+        "FUN": 2000,
+        "SAVING": 3000
+      }
+    },
+    "response": {
+      "transactions": [
+        {
+          "id": "tx_fixture_net_normal_0",
+          "amount": 300000,
+          "currency": "GBP",
+          "created": "2026-06-01T12:00:00.000Z",
+          "description": "PAYROLL",
+          "merchant": "merch_fixture_payroll",
+          "category": "income",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-02T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_net_normal_1",
+          "amount": -90000,
+          "currency": "GBP",
+          "created": "2026-06-02T12:00:00.000Z",
+          "description": "RENT",
+          "merchant": "merch_fixture_rent",
+          "category": "custom_rent",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-03T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_net_normal_2",
+          "amount": -8000,
+          "currency": "GBP",
+          "created": "2026-06-03T12:00:00.000Z",
+          "description": "DINNER",
+          "merchant": "merch_fixture_dinner",
+          "category": "eating_out",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-04T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_net_normal_3",
+          "amount": 4000,
+          "currency": "GBP",
+          "created": "2026-06-04T12:00:00.000Z",
+          "description": "REIMBURSEMENT",
+          "merchant": "merch_fixture_reimbursement",
+          "category": "eating_out",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-05T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_net_normal_4",
+          "amount": -10000,
+          "currency": "GBP",
+          "created": "2026-06-05T12:00:00.000Z",
+          "description": "SHOP",
+          "merchant": "merch_fixture_shop",
+          "category": "shopping",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-06T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_net_normal_5",
+          "amount": 10000,
+          "currency": "GBP",
+          "created": "2026-06-06T12:00:00.000Z",
+          "description": "REFUND",
+          "merchant": "merch_fixture_refund",
+          "category": "shopping",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-07T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_net_normal_6",
+          "amount": -60000,
+          "currency": "GBP",
+          "created": "2026-06-07T12:00:00.000Z",
+          "description": "DEPOSIT",
+          "merchant": "merch_fixture_deposit",
+          "category": "custom_house",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-08T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_net_normal_7",
+          "amount": 100000,
+          "currency": "GBP",
+          "created": "2026-06-08T12:00:00.000Z",
+          "description": "WITHDRAWAL",
+          "merchant": "merch_fixture_withdrawal",
+          "category": "custom_house",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-09T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_net_normal_8",
+          "amount": -500000,
+          "currency": "GBP",
+          "created": "2026-06-09T12:00:00.000Z",
+          "description": "TRANSFER",
+          "merchant": "merch_fixture_transfer",
+          "category": "custom_doesnt_count",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-10T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_net_normal_9",
+          "amount": -2000,
+          "currency": "GBP",
+          "created": "2026-06-10T12:00:00.000Z",
+          "description": "UNASSIGNED",
+          "merchant": "merch_fixture_unassigned",
+          "category": "general",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-11T12:00:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "period": "2026-06",
+      "income": 300000,
+      "actual": {
+        "LIVING": 90000,
+        "FUN": 4000,
+        "SAVING": -40000
+      },
+      "targets": {
+        "LIVING": 150000,
+        "FUN": 60000,
+        "SAVING": 90000
+      },
+      "ignored": 2
+    },
+    "notes": ""
+  },
+  {
+    "name": "zero_income",
+    "request": {
+      "account_id": "acc_fixture_zero_income",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 1,
+      "ratios_bp": {
+        "LIVING": 5000,
+        "FUN": 2000,
+        "SAVING": 3000
+      }
+    },
+    "response": {
+      "transactions": [
+        {
+          "id": "tx_fixture_zero_income_0",
+          "amount": -50000,
+          "currency": "GBP",
+          "created": "2026-06-02T12:00:00.000Z",
+          "description": "RENT",
+          "merchant": "merch_fixture_rent",
+          "category": "custom_rent",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-03T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_zero_income_1",
+          "amount": 10000,
+          "currency": "GBP",
+          "created": "2026-06-03T12:00:00.000Z",
+          "description": "REFUND",
+          "merchant": "merch_fixture_refund",
+          "category": "shopping",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-04T12:00:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "period": "2026-06",
+      "income": 0,
+      "actual": {
+        "LIVING": 50000,
+        "FUN": -10000,
+        "SAVING": 0
+      },
+      "targets": {
+        "LIVING": 0,
+        "FUN": 0,
+        "SAVING": 0
+      },
+      "progress": {
+        "LIVING": "∞%",
+        "FUN": "−∞%",
+        "SAVING": "—"
+      }
+    },
+    "notes": ""
+  },
+  {
+    "name": "extreme_runover",
+    "request": {
+      "account_id": "acc_fixture_extreme_runover",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 1,
+      "ratios_bp": {
+        "LIVING": 5000,
+        "FUN": 2000,
+        "SAVING": 3000
+      }
+    },
+    "response": {
+      "transactions": [
+        {
+          "id": "tx_fixture_extreme_runover_0",
+          "amount": 300000,
+          "currency": "GBP",
+          "created": "2026-06-01T12:00:00.000Z",
+          "description": "PAYROLL",
+          "merchant": "merch_fixture_payroll",
+          "category": "income",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-02T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_extreme_runover_1",
+          "amount": -10000000,
+          "currency": "GBP",
+          "created": "2026-06-02T12:00:00.000Z",
+          "description": "EXTREME PURCHASE",
+          "merchant": "merch_fixture_extreme_purchase",
+          "category": "shopping",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-03T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_extreme_runover_2",
+          "amount": -1,
+          "currency": "GBP",
+          "created": "2026-06-03T12:00:00.000Z",
+          "description": "ONE PENNY",
+          "merchant": "merch_fixture_one_penny",
+          "category": "groceries",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-04T12:00:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "period": "2026-06",
+      "income": 300000,
+      "actual": {
+        "LIVING": 1,
+        "FUN": 10000000,
+        "SAVING": 0
+      },
+      "fun_full_rows": 166,
+      "fun_partial": 0.6666666666666666
+    },
+    "notes": ""
+  },
+  {
+    "name": "income_category_wins",
+    "request": {
+      "account_id": "acc_fixture_income_category_wins",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 1,
+      "ratios_bp": {
+        "LIVING": 5000,
+        "FUN": 2000,
+        "SAVING": 3000
+      }
+    },
+    "response": {
+      "transactions": [
+        {
+          "id": "tx_fixture_income_category_wins_0",
+          "amount": 300000,
+          "currency": "GBP",
+          "created": "2026-06-01T12:00:00.000Z",
+          "description": "PAYROLL",
+          "merchant": "merch_fixture_payroll",
+          "category": "income",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-02T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_income_category_wins_1",
+          "amount": 10000,
+          "currency": "GBP",
+          "created": "2026-06-02T12:00:00.000Z",
+          "description": "REFUND LABELLED INCOME",
+          "merchant": "merch_fixture_refund_labelled_income",
+          "category": "income",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-03T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_income_category_wins_2",
+          "amount": -10000,
+          "currency": "GBP",
+          "created": "2026-06-03T12:00:00.000Z",
+          "description": "SHOP",
+          "merchant": "merch_fixture_shop",
+          "category": "shopping",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-04T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_income_category_wins_3",
+          "amount": 600000,
+          "currency": "GBP",
+          "created": "2026-06-04T12:00:00.000Z",
+          "description": "SAVING CREDIT",
+          "merchant": "merch_fixture_saving_credit",
+          "category": "custom_house",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-05T12:00:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "period": "2026-06",
+      "income": 310000,
+      "actual": {
+        "LIVING": 0,
+        "FUN": 10000,
+        "SAVING": -600000
+      },
+      "targets": {
+        "LIVING": 155000,
+        "FUN": 62000,
+        "SAVING": 93000
+      }
+    },
+    "notes": ""
+  },
+  {
+    "name": "negative_income",
+    "request": {
+      "account_id": "acc_fixture_negative_income",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 1,
+      "ratios_bp": {
+        "LIVING": 5000,
+        "FUN": 2000,
+        "SAVING": 3000
+      }
+    },
+    "response": {
+      "transactions": [
+        {
+          "id": "tx_fixture_negative_income_0",
+          "amount": -50000,
+          "currency": "GBP",
+          "created": "2026-06-01T12:00:00.000Z",
+          "description": "PAYROLL REVERSAL",
+          "merchant": "merch_fixture_payroll_reversal",
+          "category": "income",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-02T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_negative_income_1",
+          "amount": -1000,
+          "currency": "GBP",
+          "created": "2026-06-02T12:00:00.000Z",
+          "description": "GROCERY",
+          "merchant": "merch_fixture_grocery",
+          "category": "groceries",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-03T12:00:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "period": "2026-06",
+      "income": -50000,
+      "actual": {
+        "LIVING": 1000,
+        "FUN": 0,
+        "SAVING": 0
+      },
+      "targets": "OPEN_POLICY"
+    },
+    "notes": "Negative-income target policy still requires approval."
+  },
+  {
+    "name": "rounding",
+    "request": {
+      "account_id": "acc_fixture_rounding",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 1,
+      "ratios_bp": {
+        "LIVING": 3333,
+        "FUN": 3333,
+        "SAVING": 3334
+      }
+    },
+    "response": {
+      "transactions": [
+        {
+          "id": "tx_fixture_rounding_0",
+          "amount": 1,
+          "currency": "GBP",
+          "created": "2026-06-01T12:00:00.000Z",
+          "description": "ONE PENNY",
+          "merchant": "merch_fixture_one_penny",
+          "category": "income",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-02T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_rounding_1",
+          "amount": -1,
+          "currency": "GBP",
+          "created": "2026-06-02T12:00:00.000Z",
+          "description": "ONE PENNY",
+          "merchant": "merch_fixture_one_penny",
+          "category": "groceries",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-03T12:00:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "period": "2026-06",
+      "income": 1,
+      "actual": {
+        "LIVING": 1,
+        "FUN": 0,
+        "SAVING": 0
+      },
+      "target_sum": 1
+    },
+    "notes": ""
+  },
+  {
+    "name": "cross_period_refund",
+    "request": {
+      "account_id": "acc_fixture_cross_period_refund",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 1,
+      "ratios_bp": {
+        "LIVING": 5000,
+        "FUN": 2000,
+        "SAVING": 3000
+      }
+    },
+    "response": {
+      "transactions": [
+        {
+          "id": "tx_fixture_cross_period_refund_0",
+          "amount": -12000,
+          "currency": "GBP",
+          "created": "2026-05-31T22:59:59.000Z",
+          "description": "PURCHASE",
+          "merchant": "merch_fixture_purchase",
+          "category": "shopping",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-01T22:59:59.000Z"
+        },
+        {
+          "id": "tx_fixture_cross_period_refund_1",
+          "amount": 12000,
+          "currency": "GBP",
+          "created": "2026-05-31T23:00:00.000Z",
+          "description": "REFUND",
+          "merchant": "merch_fixture_refund",
+          "category": "shopping",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-01T23:00:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "period": "2026-06",
+      "income": 0,
+      "actual": {
+        "LIVING": 0,
+        "FUN": -12000,
+        "SAVING": 0
+      },
+      "may_fun": 12000
+    },
+    "notes": "London BST local midnight at 23:00 UTC."
+  },
+  {
+    "name": "boundary_day_31",
+    "request": {
+      "account_id": "acc_fixture_boundary_day_31",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 31,
+      "ratios_bp": {
+        "LIVING": 5000,
+        "FUN": 2000,
+        "SAVING": 3000
+      }
+    },
+    "response": {
+      "transactions": [
+        {
+          "id": "tx_fixture_boundary_day_31_0",
+          "amount": -100,
+          "currency": "GBP",
+          "created": "2024-02-28T23:59:59.000Z",
+          "description": "BEFORE LEAP START",
+          "merchant": "merch_fixture_before_leap_start",
+          "category": "groceries",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2024-02-29T23:59:59.000Z"
+        },
+        {
+          "id": "tx_fixture_boundary_day_31_1",
+          "amount": -200,
+          "currency": "GBP",
+          "created": "2024-02-29T00:00:00.000Z",
+          "description": "ON LEAP START",
+          "merchant": "merch_fixture_on_leap_start",
+          "category": "groceries",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2024-03-01T00:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_boundary_day_31_2",
+          "amount": -300,
+          "currency": "GBP",
+          "created": "2024-03-30T23:59:59.000Z",
+          "description": "BEFORE NEXT START",
+          "merchant": "merch_fixture_before_next_start",
+          "category": "groceries",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2024-03-31T23:59:59.000Z"
+        },
+        {
+          "id": "tx_fixture_boundary_day_31_3",
+          "amount": -400,
+          "currency": "GBP",
+          "created": "2024-03-31T00:00:00.000Z",
+          "description": "NEXT START",
+          "merchant": "merch_fixture_next_start",
+          "category": "groceries",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2024-04-01T00:00:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "period": "2024-02",
+      "income": 0,
+      "actual": {
+        "LIVING": 500,
+        "FUN": 0,
+        "SAVING": 0
+      }
+    },
+    "notes": "Period [29 Feb,31 Mar) local."
+  },
+  {
+    "name": "dst_repeated_hour",
+    "request": {
+      "account_id": "acc_fixture_dst_repeated_hour",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 1,
+      "ratios_bp": {
+        "LIVING": 5000,
+        "FUN": 2000,
+        "SAVING": 3000
+      }
+    },
+    "response": {
+      "transactions": [
+        {
+          "id": "tx_fixture_dst_repeated_hour_0",
+          "amount": -100,
+          "currency": "GBP",
+          "created": "2026-10-25T00:30:00.000Z",
+          "description": "FIRST 01:30",
+          "merchant": "merch_fixture_first_01_30",
+          "category": "transport",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-10-26T00:30:00.000Z"
+        },
+        {
+          "id": "tx_fixture_dst_repeated_hour_1",
+          "amount": -200,
+          "currency": "GBP",
+          "created": "2026-10-25T01:30:00.000Z",
+          "description": "SECOND 01:30",
+          "merchant": "merch_fixture_second_01_30",
+          "category": "transport",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-10-26T01:30:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "period": "2026-10",
+      "income": 0,
+      "actual": {
+        "LIVING": 300,
+        "FUN": 0,
+        "SAVING": 0
+      },
+      "local_day_total": 300
+    },
+    "notes": ""
+  },
+  {
+    "name": "sparse_and_unassigned",
+    "request": {
+      "account_id": "acc_fixture_sparse_and_unassigned",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 1,
+      "ratios_bp": {
+        "LIVING": 5000,
+        "FUN": 2000,
+        "SAVING": 3000
+      }
+    },
+    "response": {
+      "transactions": [
+        {
+          "id": "tx_fixture_sparse_and_unassigned_0",
+          "amount": 0,
+          "currency": "GBP",
+          "created": "2026-06-01T12:00:00.000Z",
+          "description": "ZERO AMOUNT",
+          "merchant": "merch_fixture_zero_amount",
+          "category": "shopping",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-02T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_sparse_and_unassigned_1",
+          "amount": -400,
+          "currency": "GBP",
+          "created": "2026-06-03T12:00:00.000Z",
+          "description": "NO CATEGORY",
+          "merchant": "merch_fixture_no_category",
+          "category": null,
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-04T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_sparse_and_unassigned_2",
+          "amount": -500,
+          "currency": "GBP",
+          "created": "2026-06-04T12:00:00.000Z",
+          "description": "UNKNOWN NEW CATEGORY",
+          "merchant": "merch_fixture_unknown_new_category",
+          "category": "custom_new",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-05T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_sparse_and_unassigned_3",
+          "amount": -600,
+          "currency": "GBP",
+          "created": "2026-06-05T12:00:00.000Z",
+          "description": "TOPUP REVERSAL",
+          "merchant": null,
+          "category": "mondo",
+          "metadata": {},
+          "notes": "",
+          "is_load": true,
+          "settled": "2026-06-06T12:00:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "period": "2026-06",
+      "income": 0,
+      "actual": {
+        "LIVING": 0,
+        "FUN": 0,
+        "SAVING": 0
+      },
+      "ignored": 3
+    },
+    "notes": ""
+  },
+  {
+    "name": "merchant_shapes",
+    "request": {
+      "account_id": "acc_fixture_merchant_shapes",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 1,
+      "ratios_bp": {
+        "LIVING": 5000,
+        "FUN": 2000,
+        "SAVING": 3000
+      }
+    },
+    "response": {
+      "transactions": [
+        {
+          "id": "tx_fixture_merchant_shapes_0",
+          "amount": -499,
+          "currency": "GBP",
+          "created": "2026-06-01T12:00:00.000Z",
+          "description": "CAFÉ ÉTOILE",
+          "merchant": {
+            "id": "merch_fixture_expanded",
+            "name": "Café Étoile",
+            "category": "eating_out"
+          },
+          "category": "eating_out",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-02T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_merchant_shapes_1",
+          "amount": -500,
+          "currency": "GBP",
+          "created": "2026-06-02T12:00:00.000Z",
+          "description": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "merchant": null,
+          "category": "shopping",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-03T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_merchant_shapes_2",
+          "amount": -1,
+          "currency": "GBP",
+          "created": "2026-06-03T12:00:00.000Z",
+          "description": "O’BRIEN & CO",
+          "merchant": "merch_fixture_o_brien_co",
+          "category": "shopping",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-04T12:00:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "period": "2026-06",
+      "income": 0,
+      "actual": {
+        "LIVING": 0,
+        "FUN": 1000,
+        "SAVING": 0
+      }
+    },
+    "notes": ""
+  },
+  {
+    "name": "mixed_currency",
+    "request": {
+      "account_id": "acc_fixture_mixed_currency",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 1,
+      "ratios_bp": {
+        "LIVING": 5000,
+        "FUN": 2000,
+        "SAVING": 3000
+      }
+    },
+    "response": {
+      "transactions": [
+        {
+          "id": "tx_fixture_mixed_currency_0",
+          "amount": 10000,
+          "currency": "GBP",
+          "created": "2026-06-01T12:00:00.000Z",
+          "description": "GBP PAY",
+          "merchant": "merch_fixture_gbp_pay",
+          "category": "income",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-02T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_mixed_currency_1",
+          "amount": -1000,
+          "currency": "GBP",
+          "created": "2026-06-02T12:00:00.000Z",
+          "description": "GBP PURCHASE",
+          "merchant": "merch_fixture_gbp_purchase",
+          "category": "shopping",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-03T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_mixed_currency_2",
+          "amount": -2000,
+          "currency": "USD",
+          "created": "2026-06-03T12:00:00.000Z",
+          "description": "USD PURCHASE",
+          "merchant": "merch_fixture_usd_purchase",
+          "category": "shopping",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-04T12:00:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "period": "2026-06",
+      "income": 10000,
+      "actual": {
+        "LIVING": 0,
+        "FUN": 1000,
+        "SAVING": 0
+      },
+      "separate_currency": {
+        "USD": {
+          "FUN": 2000
+        }
+      }
+    },
+    "notes": ""
+  },
+  {
+    "name": "standard_only",
+    "request": {
+      "account_id": "acc_fixture_standard_only",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 1,
+      "ratios_bp": {
+        "LIVING": 5000,
+        "FUN": 2000,
+        "SAVING": 3000
+      }
+    },
+    "response": {
+      "transactions": [
+        {
+          "id": "tx_fixture_standard_only_0",
+          "amount": 50000,
+          "currency": "GBP",
+          "created": "2026-06-01T12:00:00.000Z",
+          "description": "TOP UP",
+          "merchant": "merch_fixture_top_up",
+          "category": "mondo",
+          "metadata": {},
+          "notes": "",
+          "is_load": true,
+          "settled": "2026-06-02T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_standard_only_1",
+          "amount": -1200,
+          "currency": "GBP",
+          "created": "2026-06-02T12:00:00.000Z",
+          "description": "GROCERY",
+          "merchant": "merch_fixture_grocery",
+          "category": "groceries",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-03T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_standard_only_2",
+          "amount": -450,
+          "currency": "GBP",
+          "created": "2026-06-03T12:00:00.000Z",
+          "description": "COFFEE",
+          "merchant": "merch_fixture_coffee",
+          "category": "eating_out",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-04T12:00:00.000Z"
+        },
+        {
+          "id": "tx_fixture_standard_only_3",
+          "amount": -5000,
+          "currency": "GBP",
+          "created": "2026-06-04T12:00:00.000Z",
+          "description": "ATM",
+          "merchant": "merch_fixture_atm",
+          "category": "cash",
+          "metadata": {},
+          "notes": "",
+          "is_load": false,
+          "settled": "2026-06-05T12:00:00.000Z"
+        }
+      ]
+    },
+    "expected": {
+      "period": "2026-06",
+      "income": 0,
+      "actual": {
+        "LIVING": 1200,
+        "FUN": 450,
+        "SAVING": 0
+      },
+      "ignored": 2
+    },
+    "notes": "Documented standard category values only: no Income/custom fields. Do not infer income from top-up."
+  },
+  {
+    "name": "empty",
+    "request": {
+      "account_id": "acc_fixture_empty",
+      "limit": 100
+    },
+    "settings": {
+      "budget_start_day": 1,
+      "ratios_bp": {
+        "LIVING": 5000,
+        "FUN": 2000,
+        "SAVING": 3000
+      }
+    },
+    "response": {
+      "transactions": []
+    },
+    "expected": {
+      "period": "2026-06",
+      "income": 0,
+      "actual": {
+        "LIVING": 0,
+        "FUN": 0,
+        "SAVING": 0
+      }
+    },
+    "notes": ""
+  }
+]
