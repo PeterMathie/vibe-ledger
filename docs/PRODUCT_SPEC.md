@@ -41,7 +41,7 @@ The app focuses on super-category performance. It does not require a separate ha
 The beta must let the user:
 
 - Import and refresh transactions from Monzo.
-- Classify transactions according to their budget meaning.
+- Use authoritative Monzo categories and map whole categories to allocations.
 - Group ordinary categories into Living, Saving and Fun.
 - Set and edit monthly allocation ratios.
 - See current target, actual and remaining/over amount for every super-category.
@@ -49,9 +49,8 @@ The beta must let the user:
 - Trace dashboard and trend aggregates to matching transactions through contextual lists and Breakdown.
 - See category and super-category behaviour over time.
 - Search/filter the local transaction database.
-- Track subscriptions with arbitrary billing intervals and a monthly equivalent.
-- Correct automatic classifications quickly.
-- Preserve a comprehensible history even when money is moved between pots/accounts.
+- Recalculate history when bank data or local category mappings change.
+- Keep all data and processing on the device, encrypted and authenticated.
 
 ---
 
@@ -76,69 +75,16 @@ The beta does not attempt to:
 
 ---
 
-## 4. Monthly budget model
+## 4. Budget model
 
-### 4.1 Budget base
+See [MONEY_MODEL](MONEY_MODEL.md) for normative calculations and edge cases.
 
-Each calendar month has a `budget_base_amount`.
+The budget is the signed net amount in Monzo's Income category for the selected budget period. No manual budget amount, adjustments or forecast. Each allocation target is derived from that income and its ratio. Living, Fun and Saving all use net expenditure (debits minus credits); a saving withdrawal offsets contributions. Refunds, transfers and reimbursements follow the bank's category and timestamp without special classification. Unassigned and uncategorised transactions are excluded from financial visualisations but retained locally.
 
-Default behaviour:
-
-- transactions classified as **Income** and marked `counts_toward_budget_base = true` add to the month budget base;
-- savings withdrawals do not add to the budget base;
-- internal transfers do not add to the budget base;
-- refunds/reimbursements do not add to the budget base unless the user explicitly reclassifies them as income;
-- the user may override the automatically calculated budget base for a month.
-
-This explicit budget base prevents a £6,000 savings withdrawal from being treated as "£6,000 earned this month."
-
-### 4.2 Allocation
-
-Each month stores its own immutable-after-month-end allocation percentages.
-
-Example:
-
-```text
-September 2026
-Living 50% = £1,500
-Saving 30% =   £900
-Fun    20% =   £600
-Budget base = £3,000
-```
-
-The current month's percentages can be edited at any time. Changing October must not alter September.
-
-### 4.3 Actual values
-
-Living and Fun measure **budget-included spending**.
-
-Saving measures **saving contributions** against the monthly Saving target.
-
-The Home screen may additionally show **net savings movement**:
-
-```text
-gross saving contributions
-− saving withdrawals
-= net savings movement
-```
-
-This is deliberately separate from Saving target progress.
-
-Example:
-
-```text
-Saving target:             £900
-Contributed this month:    £900   ← 100% target achieved
-Withdrawn from savings:  £5,000
-Net savings movement:   −£4,100
-```
-
-This distinction preserves two useful facts:
-1. the user allocated 30% of current income to saving;
-2. the user's total savings nevertheless fell because old savings were withdrawn.
+A recurring monthly start day (1–31) applies globally and retrospectively, clamped to the last available day in shorter months. Changing it recalculates historical periods and may move transactions. Ratios total 100%; Home past edit changes one period, current edit changes current and all future periods; Settings edits inclusive historical ranges. Latest edit wins. No frozen target amounts.
 
 ---
-
+ 
 ## 5. Core navigation
 
 ### 5.1 Home
@@ -156,7 +102,6 @@ Contains:
 - Fun status;
 - runover visual for allocations;
 - daily spending heat map;
-- secondary net-savings movement indicator;
 - drill-down links into Explorer.
 
 ### 5.2 Explorer
@@ -174,10 +119,7 @@ Contains:
 - transaction list;
 - search;
 - structured filter chips;
-- transaction editing;
-- split transaction support;
-- include/exclude override;
-- rule creation.
+- read-only transaction details; no transaction editing, splits, per-event exclusion or rules.
 
 Home and other applicable views deep-link into Breakdown/Explorer with filters; Trends drills down within its own scope hierarchy.
 
@@ -186,7 +128,6 @@ Examples:
 - Heat-map day → `date = 2026-09-19`
 - Fun runover → `month = current AND super_category = Fun`
 - September Shopping in Trends → in-place category view with September date range
-- Subscription → `subscription_id = X`
 
 ### 5.3 Trends
 
@@ -198,11 +139,11 @@ Trends is a graph-first historical explorer rather than a budget target comparis
 - Arbitrary date range with calendar-aligned Week / Month / Year presets and Custom; previous/next step by the selected period. Pinch zoom from six hours to all available history, and horizontal pan.
 - Portrait contextual category or read-only transaction list; tapping a category drills down in place. Landscape prioritises the chart with a wrapping category legend, no transaction list or bottom navigation. Rotation preserves scope and range.
 - Select a bar to inspect its interval and value inline. No interval detail modal, budget targets or permanent category/transaction toggle.
-- Aggregate using the canonical financial model: net included spending for Living/Fun, gross included saving contributions for Saving, neutral transfers; all chart segments and totals reconcile to the same transaction dataset.
+- Aggregate using the canonical financial model: net expenditure for all three supercategories, unassigned categories ignored; all chart segments and totals reconcile to the same transaction dataset.
 
 See [UX_SPEC §4](UX_SPEC.md#4-trends) and [DESIGN_HANDOFF](DESIGN_HANDOFF.md) for final design and implementation requirements.
 
-### 5.4 Subscriptions
+### 5.4 Deferred: Subscriptions (not initial four-screen build)
 
 Purpose: **What recurring commitments exist and what do they cost over time?**
 
@@ -238,18 +179,18 @@ Connected, never connected, manually disconnected, expired authorisation, import
 Midnight / Daylight / System. Four lighting modes: Follow the day (solar azimuth/elevation using coarse location/local time, diffuse night backlighting), Randomised (stable seed, reflections along perimeter only), Fixed (proposed upper-left), Matte (no directional reflection, increased surface opacity, uniform readable edges and category fills). Randomised is the existing default. No intensity/angle sliders. Live preview uses existing ring and progress card. Matte is independent of theme, not a duplicate screen family; contrast remains independent.
 
 #### Categories
-Bank categories remain authoritative; map whole categories to Living, Fun or Saving, or Unassigned. Four wrapping PillGroup drop zones, pool last; drag between any zones or select then choose a zone as keyboard/accessibility alternative. Changes save automatically, apply to historical and future records, and do not edit monthly budget targets. No chevrons, per-category edit modal or local category creation. Existing merchant/transaction classification rules are not exposed in this screen; reconcile older specification separately.
+Monzo categories are authoritative; map whole categories to Living, Fun, Saving or Unassigned (Income reserved for budget). Four wrapping PillGroup drop zones, pool last. Drag or select then choose a zone as accessible alternative. Changes auto-save and apply to all historical and future data. Automatically generate a two-colour category fade on assignment, retain until moved, regenerate when reassigned and show neutral when unassigned. No colour editing or historical palette preservation. No per-transaction editing or local category creation.
 
 #### Budget preferences
-Independently configurable monthly budget value and allocation ratios. Reuse the complete Home AllocationEditor for ratios, including its labels, drag handles and locks. Each field has Default and inclusive Date range, own Apply, and separate month selector. Single-month editing is on Home (past/present/future); each field is persisted independently. Default seeds future periods; existing historical values must not be silently changed. Bulk range explicitly replaces only the selected field in its range, with affected count and confirmation for overrides (proposed). Never replace the other field. Income remains separate from the intentionally configured budget value. Existing MONEY_MODEL income-plus-adjustment formula needs a defined migration/override precedence before runtime implementation.
+Only historical allocation ratios and recurring budget start day. Reuse Home AllocationEditor with percentage-only labels, empty centre and always-editable handles, no lock icon. Inclusive historical date range plus Apply; no budget value editor or default ratio selector. Current Home edit sets current and future ratios; past Home edit changes only that period. Latest write wins.
 
-Monthly start day: shared calendar popup in recurring-day mode, numbers 1–31 only; selected day clamped to last day in short months. Separate month-range picker uses month/year selection. No dropdown for start day. Recommended period rule: preserve closed historical periods, apply changes prospectively at a non-overlapping boundary; exact transition/migration and labeling must be decided in money model before Flutter.
+Shared calendar popup for recurring start day (1–31), clamp to previous closest valid date, apply globally to all periods including history. Separate historical month range picker. See MONEY_MODEL for exact semantics.
 
 #### Accessibility & feedback
 Motion System / Full / Reduced; haptic feedback switch; contrast System / Standard / Enhanced with existing BudgetProgressCard preview. Stable descriptive text; no layout jump from selection. Respect OS text scaling and screen-reader support. Reduced motion and enhanced contrast must work with every material mode. Runtime contrast and haptic behaviour not proven in Figma.
 
 #### Privacy & data
-Biometric lock uses native device authentication. Export transaction history, budgets, mappings (CSV/JSON proposed), device share sheet. Delete imported transactions (retain preferences; sync may reimport) or reset all data including connection and preferences; explicit confirmation using DELETE or RESET. No in-app storage credentials; secure token storage. Authentication, export and deletion are runtime actions; broker retention/revocation still depends on architecture.
+Mandatory native device authentication (fingerprint or secure facial recognition as device/user preference permits, native PIN/passcode fallback); no disable toggle. Lock on background, obscure app switcher. Encrypted local-only storage, no cloud or backup of financial data. Export local transactions/ratios/mappings by explicit user action with plaintext/share warning; delete imported transactions while retaining preferences (sync may reimport), or reset local data and credentials with explicit confirmation. See AGENTS and DATA_MODEL. Figma privacy toggle must be removed before final UI handoff.
 
 ### 5.6 Experimental: Money Map
 
@@ -306,13 +247,13 @@ Living included spending
 + Fun included spending
 ```
 
-Saving contributions, income, internal transfers and excluded transactions are not included in the default heat map.
+Saving, Income and unassigned categories are not included in the default heat map. Living/Fun use net signed expenditure; negative net activity stays neutral.
 
 Reference points:
 
 ```text
 monthly spendable budget = Living target + Fun target
-daily allowance = monthly spendable budget / days in month
+daily allowance = period spendable budget / days in selected budget period
 ```
 
 Colour mapping:
@@ -374,7 +315,7 @@ If a token is not understood, the app must not silently invent meaning.
 
 ---
 
-## 9. Subscriptions
+## 9. Deferred subscription analysis
 
 Recurring-payment detection may use deterministic heuristics:
 
@@ -411,49 +352,15 @@ No synthetic expenses are created from these calculations in beta.
 
 ## 10. User control and correction
 
-The user must always be able to:
-
-- change transaction type;
-- change category;
-- change super-category through category mapping;
-- include/exclude a transaction from monthly budget calculations;
-- split a transaction;
-- create a future merchant rule;
-- delete/disable a rule;
-- undo the latest classification change.
-
-User-specific rules override imported Monzo categories.
-
----
+Vibe Ledger is read-only with respect to bank data. Individual transaction corrections happen in Monzo and are reflected on sync. Local edits are whole-category supercategory assignments, ratio schedules, global period start and app preferences.
 
 ## 11. Historical integrity
 
-Each month stores:
-
-- budget base;
-- allocation percentages;
-- derived £ targets;
-- user overrides made during that month.
-
-When the user changes the default allocation later, closed months retain their original targets.
-
-Transaction reclassification can legitimately change historical actuals because the underlying interpretation has changed. The UI should record `updated_at` for auditability.
-
----
+Source records reconcile on sync. Category mappings and fades apply to history; a changed period start re-buckets all history. Historic ratio edits affect only the explicitly selected past periods; current edits apply forward. Derived budgets and targets recompute from actual Income rather than being frozen. No manual budget value.
 
 ## 12. Privacy
 
-Target architecture is local-first:
-
-- transaction database stored locally;
-- categories/rules stored locally;
-- analytics computed locally;
-- no embedded generative AI;
-- no third-party analytics SDK required for beta.
-
-Monzo authentication/sync may require a narrowly scoped companion service depending on the chosen OAuth approach. See `MONZO_INTEGRATION.md`.
-
----
+Strictly on-device storage and analytics; AES-256 database encryption via replaceable adapter, device-protected keys and mandatory native authentication. No backend or cloud financial data/backups, credentials in logs, or financial telemetry. See AGENTS.md, DATA_MODEL.md and MONZO_INTEGRATION.md for constraints and implementation gates.
 
 ## 13. Success criteria
 
@@ -461,9 +368,8 @@ The beta succeeds if the user can:
 
 - understand the current month's Living / Saving / Fun position in under 10 seconds;
 - trace any displayed number to the underlying transactions;
-- correct a wrong classification in a few taps;
+- move a whole bank category between allocations and see history update;
 - inspect any category over time;
 - identify spending-heavy days visually;
-- distinguish a savings contribution from actual spending;
-- distinguish a savings withdrawal from actual income;
-- see subscription commitments without maintaining a separate spreadsheet.
+- see net Saving alongside net Living and Fun;
+- use the app offline without sacrificing local data security.
