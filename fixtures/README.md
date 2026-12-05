@@ -12,6 +12,8 @@ node fixtures/generate.mjs
 node fixtures/generate.mjs fixtures/generated 20261205 100000
 ```
 
+Run `node fixtures/verify.mjs` to verify the fixture snapshots and numerical expectations independently of Flutter.
+
 Generated history: 9,370 transactions, Jan 2024–5 Dec 2026 (partial current period), 36 calendar months. Default 100,000-record separate stress dataset; up to one million configurable. Same seed gives identical data. Generated bulk JSON is not committed: regenerate locally; do not use as app production seed. Checked-in catalog, edge and sync files are generated from the same default seed. No real transaction identifiers. No mock network server implemented yet.
 
 ## API contract
