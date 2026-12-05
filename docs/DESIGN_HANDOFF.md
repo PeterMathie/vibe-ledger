@@ -1,6 +1,6 @@
 # Vibe Ledger — Home, Breakdown & Trends design handoff
 
-Status: Home & Breakdown design sign-off (2.15.10); Trends static design handoff (3.10, 2026-12-05). Flutter implementation has not started. Settings is next. This handoff supersedes conflicting historical UI proposals, not the underlying financial model. Trends interaction choices and runtime acceptance remain subject to implementation verification.
+Status: Home, Breakdown, Trends and Settings static design handoff (5 December 2026). Flutter not started. MONEY_MODEL and current security requirements take precedence over historical semantics in this handoff. Runtime verification remains outstanding.
 
 ## Figma references
 
@@ -97,7 +97,7 @@ Home & Breakdown baseline: 55 component families, 603 master variants; direct ma
 ## Breakdown behaviour
 
 - Overview/Living/Fun/Saving scope selector, Categories/Transactions view selector, month header and search. No duplicate total spending card. Category rows ranked by amount, display category, supercategory, amount and share. Transactions grouped by date, signed amounts; drill into a category in place and retain the scope and financial summary; return restores category list state.
-- Living/Fun net included spending; Saving gross contributions against target, withdrawals not income. Net saving movement is secondary. Transfers neutral; excluded records remain visible/searchable but not included in budget totals. Total over-allocation uses net spending plus gross saving contributions vs total target. Zero targets require explicit no-target handling.
+- All three allocations use net expenditure (debits minus credits); Income category alone determines budget; unassigned categories omitted. No gross saving progress or secondary withdrawal model. Zero target uses ∞% / −∞% / — according to sign, finite visual fill.
 - Bank categories authoritative: no individual transaction category editing or local recategorisation. Settings maps whole bank categories to supercategories. Legacy Explorer transaction editor proposals are not part of this approved design.
 - Search is a centered content-sized modal. Fuzzy query always enabled; Date and Amount collapsed by default, expand in place. Date operators Between/Before/After/On; amount Between/Under/Over/Exactly; selecting active operator clears it. Between uses two inputs; other operators one. Category opens separate picker with wrapping group pills and group select-all. Criteria AND; selected categories OR. Date picker day/month/year selector shares full width; back clears edited date only, confirm applies it. Preserve other criteria. Confirm/action remains accessible as content grows; native keyboard and actual filter persistence remain implementation work.
 
@@ -132,7 +132,7 @@ Design regression completed: 127 screens (28 Home, 76 Breakdown, 23 prototype st
 2. Add properties or purposeful variants rather than duplicate controls. Do not turn static sample data into Flutter widget types.
 3. Preserve master IDs and meaningful overrides when migrating. Check both themes and reference device sizes, clipping, text bounds, and interactions.
 4. Every review board should have a clear title, short description, labeled examples and relevant acceptance criteria. Match the existing Breakdown review-board presentation style.
-5. Document actual dependencies and any limitations. No Flutter implementation until all app page designs are agreed. Settings is next.
+5. Document actual dependencies and any limitations. All primary page designs are agreed; proceed with fixture-driven Flutter once engineering gates are addressed.
 
 
 ## Trends — phase 3.10 handoff
@@ -185,7 +185,7 @@ Canonical detailed rules and aggregation schedule: [UX_SPEC §4](UX_SPEC.md#4-tr
 
 112 final screens (56 portrait + 56 landscape); 368 row instances; matching segment sums and scope totals; no detected final screen/chart overflow; 8 date range modal variants use shared shell content slot. 52 landscape back targets corrected, date chevrons enlarged, 26 bar outlines improved. Sampled text contrast 10.18:1 Midnight and 8.26:1 Daylight on neutral chart backgrounds. These are static design estimates, not WCAG certification. Home and Breakdown source variants unchanged by the Trends audit.
 
-Remaining gates: live gesture/transition implementation and playback, real-device safe areas, screen-reader navigation and accessible interval stepping, text scaling, minimum touch targets (including close button), colour-independent readouts, actual glass compositing, reduced motion, empty/refund/mixed-sign data, local timezone/DST, list fade at scroll end and cross-page regression. No executable Trends prototype was wired through the available Figma interface. No Flutter implementation until Settings and remaining page designs are agreed.
+Remaining gates: live gesture/transition implementation and playback, real-device safe areas, screen-reader navigation and accessible interval stepping, text scaling, minimum touch targets (including close button), colour-independent readouts, actual glass compositing, reduced motion, empty/refund/mixed-sign data, local timezone/DST, list fade at scroll end and cross-page regression. No executable Trends prototype was wired through the available Figma interface. Settings design is now agreed; runtime verification remains open.
 
 ---
 
@@ -197,4 +197,12 @@ Figma Settings page `119:13626` (https://www.figma.com/design/r4tjbGrRgQ7mrmU6sB
 - Material variable collection `VariableCollectionId:32:172` now has Default and Matte `273:1`. Existing shared surface/rim/glow tokens have Matte values, normal values retained. 110 shared lighting, 32 edge-highlight and 26 financial-body opacity bindings, plus 54 paired solid/gradient arc or heatmap layers within existing masters (not new page variants). Variable opacity is percentage-based. Original gradient paints restored after failed direct paint-variable binding; temporary paint variables removed. Visual comparison verifies normal and Matte ring, progress card, heatmap, category bars and neutral surface in both themes. This is a representative static comparison, not exhaustive visual regression of every existing screen. Lighting selection and day-following computation are runtime behaviours. See UX_SPEC Settings for decisions and remaining gates.
 - Static audit: all 28 canonical screens use Inter and show no detected horizontal/direct section overflow. Representative screenshots checked; verify remaining state/accessibility detail and actual device safe areas, live interactions and contrast in Flutter. No executable Figma prototype verified.
 
-Outstanding before implementation: reconcile configured budget amount with existing income-plus-adjustment formula; period-change transition; bulk range replacement confirmation; Monzo token renewal/broker and retention; complete device accessibility/contrast regression. Do not imply full WCAG or runtime acceptance.
+Remaining implementation gates: strict-local Monzo auth and category availability, native auth/key access, encryption migrations, signed/zero-actual renderings, real-device accessibility and contrast. No full WCAG or runtime acceptance claimed.
+
+### Post-handoff changes — 5 December 2026
+
+- Budget Settings board 271:22329: remove manual budget editor/default ratio selector; existing Home editor with percentage-only labels, empty centre and no lock, always editable; historical range Apply; global recurring start day. All four device/theme variants updated; Home editor unchanged. Historical range specimens and month picker revised. Income-derived Home values remain illustrative until live data.
+- Categories board 271:21790: shared 34px pills match Breakdown Search; assigned outlines use category fade; unassigned neutral; future Flutter auto-generates/replaces colour pairs on assignment/reassignment (no historical colours).
+- Accessibility board 271:23092 and review specimens: preview and controls aligned at native 358/326px widths with 16px inset; progress card uses native 358×80 dimensions.
+- Privacy board 271:23479: mandatory device authentication now required; optional biometric toggle still needs design removal. No backend, cloud database, backup or credentials in logs. See AGENTS.md.
+- The prior audit describes static specimens, not a working Flutter implementation. Any example amounts or positive-only charts must follow MONEY_MODEL at runtime (including net negative and zero-target cases).
