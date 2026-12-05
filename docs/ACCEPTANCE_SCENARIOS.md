@@ -1,376 +1,106 @@
 # Acceptance Scenarios
 
-These scenarios are executable product truth. They should become automated tests wherever possible.
+Normative examples for fixture-driven automated tests, revised 5 December 2026. Assume GBP, £3,000 of actual Income and ratios Living 50%, Fun 20%, Saving 30% unless stated otherwise. Amounts are signed from the bank perspective; actual expenditure is minus their sum. Source categories are authoritative. No individual transaction editing.
 
-Assume unless stated otherwise:
-
-```text
-Budget base = £3,000
-Living = 50% = £1,500
-Saving = 30% = £900
-Fun = 20% = £600
-```
-
-## A. Ordinary spending
-
-### A1. Coffee
-
-Event: £4.20 coffee.
-
-Expected:
-- type: SPEND
-- category: Coffee
-- super-category: Fun
-- Fun actual +£4.20
-- heat-map day +£4.20
-- no effect on income or Saving.
-
-### A2. Rent
-
-Event: £900 rent.
-
-Expected:
-- type: SPEND
-- category: Rent
-- Living actual +£900.
-
-### A3. Grocery + fun split
-
-Event: £70 Tesco split into £55 Groceries and £15 party supplies.
-
-Expected:
-- Living +£55
-- Fun +£15
-- heat map +£70
-- one raw transaction, two split records.
-
----
+## A. Ordinary activity
+- A1 Coffee: −£4.20 mapped to Fun → Fun actual £4.20; day heatmap £4.20.
+- A2 Rent: −£900 mapped to Living → Living actual £900.
+- A3 Two purchases in distinct categories aggregate by current mapping. No splits or local merchant/type override.
+- A4 Re-map a category: all matching historical and new records change group, including chart and list; underlying records and income unchanged.
 
 ## B. Saving
+- B1 −£200 to a bank category mapped to Saving → Saving actual £200; no heatmap spend.
+- B2 Same for any source-labelled Saving category; do not infer transfer intent.
+- B3 +£6,000 in a Saving category → Saving actual −£6,000, empty fill, remaining target £6,900; budget unchanged.
+- B4 −£900 and +£900 Saving in same period → actual £0, target £900, 0%.
+- B5 −£900 and +£5,000 Saving → actual −£4,100; no separate gross contribution target.
+- B6 −£600 Saving and +£1,000 Saving → actual −£400.
 
-### B1. Monzo pot deposit
-
-Event: £200 current account → House pot.
-
-Expected:
-- SAVING_CONTRIBUTION
-- category: House saving
-- Saving target progress +£200
-- spending +£0
-- heat map +£0.
-
-### B2. Moneybox ISA transfer
-
-Event: £200 current account → Moneybox ISA.
-
-Expected:
-- same budget effect as B1;
-- category may be Investments;
-- Saving target progress +£200.
-
-### B3. Savings withdrawal
-
-Event: £6,000 savings → current account.
-
-Expected:
-- SAVING_WITHDRAWAL
-- Income +£0
-- Living/Fun spending +£0
-- net savings movement -£6,000
-- budget base unchanged.
-
-### B4. Save then withdraw in same month
-
-Events:
-- +£900 saving contribution;
-- -£900 saving withdrawal.
-
-Expected:
-- Saving target progress = £900 / £900;
-- net savings movement = £0;
-- no fake income;
-- no fake spending.
-
-### B5. Save £900, withdraw £5,000
-
-Expected:
-- Saving target progress = 100%;
-- net savings movement = -£4,100;
-- Home shows both without merging them into one number.
-
----
-
-## C. Internal transfers
-
-### C1. Current account A → current account B
-
-Expected:
-- INTERNAL_TRANSFER
-- no budget effect.
-
-### C2. Transfer is misdetected as spend
-
-User changes type to INTERNAL_TRANSFER and creates rule.
-
-Expected:
-- current month recalculates immediately;
-- future matching transfers follow rule;
-- historical raw data unchanged.
-
----
+## C. Transfers and unassigned
+- C1 A −£500 transfer categorised Doesn't count and left unassigned → ignored by budgets/default visualisations; raw record retained.
+- C2 Transfer categorised in a mapped category follows that category. If corrected in Monzo, sync updates the historical result; no app-owned transfer rule.
+- C3 Missing source category or unassigned category → ignored. Assign entire existing source category later → history appears. Unassign again → history disappears from financial aggregates, neutral pill.
+- C4 Assignment generates a two-colour fade; stable between assignments; move or reassign generates a new pair; unassign removes it. All history uses current fade. No manual colour editor.
 
 ## D. Income
-
-### D1. Salary
-
-Event: +£3,000 salary.
-
-Expected:
-- INCOME
-- counts toward budget base;
-- targets calculated from £3,000.
-
-### D2. Savings withdrawal looks like incoming bank credit
-
-Event: +£6,000 from known savings source.
-
-Expected:
-- SAVING_WITHDRAWAL
-- does not increase budget base.
-
-### D3. Genuine one-off income
-
-Event: +£500 sale/payment manually marked Income.
-
-Expected:
-- user can choose whether it contributes to budget base;
-- if yes, allocation targets update for current month.
-
----
+- D1 +£3,000 in source Income → budget £3,000, targets £1,500 / £600 / £900 (Living / Fun / Saving).
+- D2 +£6,000 in source Saving category does not affect income; if source assigns Income instead, it does.
+- D3 +£100 refund categorised Income → budget £3,100; targets £1,550 / £620 / £930.
+- D4 Two salary receipts in one period → both count; adjacent period without income has budget £0, no projected budget.
+- D5 Negative net Income: retain actual signed income. Proposed edge policy is nonnegative target base; confirm before implementing and test explicitly.
+- D6 Rounding targets in integer minor units: deterministic remainder assignment, totals equal allocation base exactly. No mixing currencies.
 
 ## E. Refunds and reimbursements
+- E1 −£100 and +£100 Shopping → net £0, no linking.
+- E2 −£80 and +£40 Eating out → net £40.
+- E3 £250 refund against £100 Fun purchases → net −£150, target £600, −25%, empty fill, £750 remaining.
+- E4 Cross-period refund affects its source period, not original purchase period. Income-labelled credits affect budget regardless of origin.
 
-### E1. Same-month clothing refund
+## F. Read-only integrity
+- F1 No app control to change transaction category/type/scope, split or create bank/merchant rules.
+- F2 Changing an entire category's mapping changes all relevant historical results without editing source records.
+- F3 Excluded/unassigned source records remain in local encrypted storage; no default financial list or total includes them. Income reserved and not counted twice.
 
-Spend £120 Shopping, then receive £120 refund.
-
-Expected:
-- net Fun Shopping impact £0 if linked;
-- refund is not ordinary income.
-
-### E2. Friend reimburses dinner
-
-Spend £80 restaurant; friend sends £40 reimbursement linked to transaction.
-
-Expected:
-- net Fun restaurant cost £40.
-
----
-
-## F. Exclusion
-
-### F1. Holiday purchase deliberately outside monthly budget
-
-Event: £700 hotel, user chooses EXCLUDED.
-
-Expected:
-- still visible in Explorer;
-- searchable as Holiday;
-- does not affect Home Living/Fun gauges;
-- does not affect default heat map;
-- does not affect default Trends actuals.
-
-### F2. Similar coffee on holiday still paid from monthly allowance
-
-Event: £4 coffee, user keeps INCLUDED and category Coffee → Fun.
-
-Expected:
-- Fun +£4;
-- no dependency on which pot/account previously held the money.
-
-This explicitly avoids trying to infer "funding provenance."
-
----
-
-## G. Runover visual
-
-### G1. Under target
-
-Fun target £600, actual £300.
-
-Expected:
-- one line at 50%;
-- £300 left.
-
-### G2. Slightly over
-
-Fun target £600, actual £684.
-
-Expected:
-- line 1 full;
-- line 2 = 14%;
-- £84 over;
-- second line visually red.
-
-### G3. 238% used
-
-Target £600, actual £1,430.
-
-Expected:
-- two full lines;
-- third line ≈38.3%.
-
-### G4. Extreme overspend
-
-Target £600, actual £100,000.
-
-Expected:
-- approximately 166 full budget lengths plus partial final length;
-- scrollable/proportionally tall representation;
-- virtualised rendering if needed;
-- no rescaling to a single compact bar.
-
----
+## G. Progress/runover
+- G1 £300 / £600 = 50%; £300 remaining.
+- G2 £684 / £600 = 114%; first row full, second 14%, £84 over.
+- G3 £1,430 / £600 = 238.33…%; two full rows and fractional third.
+- G4 £100,000 / £600 = 166 full lengths + two-thirds; proportional extent with virtualised rendering.
+- G5 Zero target with +£500 actual: ∞%, full finite bar; no infinite rows.
+- G6 Zero target with −£100 actual: −∞%, empty bar. Both zero: —, empty bar.
+- G7 Negative actual with positive target: signed utilisation and remaining, empty fill, no data clamp.
 
 ## H. Heat map
-
-### H1. No spending
-
-Expected: neutral cell.
-
-### H2. Below daily allowance
-
-Spend below `(Living target + Fun target) / days_in_month`.
-
-Expected: green; intensity rises continuously with amount.
-
-### H3. Exactly daily allowance
-
-Expected: darkest green.
-
-### H4. Above daily allowance
-
-Expected: red; intensity rises continuously until capped at full monthly spendable budget.
-
-### H5. Saving contribution day
-
-Only event = £900 savings contribution.
-
-Expected:
-- heat-map spend = £0;
-- cell does not become red.
-
-### H6. Click day
-
-Expected:
-- Explorer opens with exact date filter;
-- summary and transaction list match that date.
-
----
+- H1 No net Living/Fun activity: neutral.
+- H2 Positive spend below allowance: green, continuous intensity.
+- H3 Exactly allowance: darkest green.
+- H4 Above allowance: red, capped at full spendable budget.
+- H5 Only Saving/Income/unassigned: neutral. Net negative Living/Fun day: neutral fill, show signed detail.
+- H6 Exact local day drill-down: filtered list and summary reconcile; allowance denominator is actual days in selected budget period (not necessarily calendar month).
+- H7 Zero allowance + positive net activity: over-target red without divide-by-zero.
 
 ## I. Trends
-
-### I1. Single super-category
-
-Select Fun over 12 months.
-
-Expected:
-- one stacked bar per month;
-- stack = Fun subcategories;
-- each month uses its own stored target.
-
-### I2. Single category
-
-Select Coffee.
-
-Expected:
-- one unstacked value per month;
-- click opens Explorer filtered to month + Coffee.
-
-### I3. Multiple super-categories
-
-Select Living + Fun.
-
-Expected:
-- grouped stacked bars;
-- not one merged bar;
-- each super-category remains independently understandable.
-
----
+- I1 Fun scope: stacked category bars for the visible bucket intervals, no target overlay.
+- I2 Single category: one series, category drill-down in place, retains range.
+- I3 Overview: stack Living/Fun/Saving; signed stacks above and below zero; algebraic totals reconcile to same filters and list.
+- I4 Date range, orientation and aggregation change; preserve scope and selected range on rotation; chart/summary/list all use same dataset. Partial buckets, DST, empty data, extreme values and gesture alternatives tested.
+- I5 Query category/date/amount combination via parameterised SQL. No full-history transaction scan in Dart required.
 
 ## J. Search
+- J1 Tesco: matching merchant/description results in scope.
+- J2 fun over £50 last 6 months: visible Fun, amount and date filters.
+- J3 Unknown token: do not invent meaning; visible recognised filters and explicit unsupported text.
+- J4 Compound filter results and summary reconcile, and are read-only.
 
-### J1. Exact merchant
+## K. Deferred subscriptions
+If implemented later: £90 / 12 months = £7.50; $200 / 24 months = $8.33 display; no synthetic transactions. Not initial four-screen release gate.
 
-Query `Tesco`.
+## L. Historical ratios and periods
+- L1 Home past-period edit modifies only that period.
+- L2 Home current-period edit modifies current and every future period, overwriting future ratios; prior periods unchanged.
+- L3 Settings historical range inclusive, only selected past periods. March–June 60/20/20 then May–August 40/30/30 over 50/20/30 baseline → Jan–Feb baseline; Mar–Apr first edit; May–Aug second; Sep–Dec baseline (Living/Fun/Saving).
+- L4 Ratios nonnegative and total 10,000 basis points, invalid edit rejected atomically.
+- L5 Start day 31: Jan 31, Feb 28/29, Mar 31, Apr 30, May 31; no gaps, overlap or double counts.
+- L6 Change start day from 1 to 25: all historic/current boundaries recalculate and transactions move as appropriate. Confirm period-key/ratio labeling; derived targets change with rebucketed income.
+- L7 Future period budget is £0 without income.
 
-Expected: matching merchant/description results.
+## M. Synchronisation
+- M1 Repeated import of same source ID is idempotent.
+- M2 Updated bank amount/category/time replaces local source record and recomputes history.
+- M3 Sync error: previous encrypted records remain available, last success visible.
+- M4 Disconnect: remove credentials, retain data and preferences. Reconnect respects initial-history availability. No bank writes, broker or secret embedded in binary.
+- M5 Partial history does not mark absent records deleted; completeness and limits are honest. Validate actual Monzo categories and OAuth on supported test account before live release.
 
-### J2. Compound deterministic query
+## N. Security and lifecycle
+- N1 Database and journals unreadable as plaintext; installation-unique random 256-bit key protected by native secure storage.
+- N2 Native biometric or device PIN/passcode required before access to key/data, not merely UI lock. No disable setting. Lock on background; obscure app switcher; verify both Android and iOS.
+- N3 Offline charts work after successful authentication; no network requests other than permitted Monzo access/auth; no cloud backup, financial telemetry, sensitive logs/crash data.
+- N4 Versioned encryption adapter: test schema/encryption migration, interruption/recovery and old-key handling without plaintext files.
+- N5 Explicit export warning for plaintext/share; delete imported history retains mappings/ratios, subsequent sync may reimport. Reset removes data, keys and credentials.
+- N6 Security claims limited to tested capabilities; no guarantee against compromised unlocked OS.
 
-Query `fun over £50 last 6 months`.
-
-Expected visible filters:
-- Super-category = Fun
-- Amount > £50
-- Date = last 6 months
-
-### J3. Unrecognised phrase
-
-Expected:
-- do not fabricate meaning;
-- retain recognised tokens only or show "not understood";
-- filters remain visible.
-
----
-
-## K. Subscriptions
-
-### K1. £90 annual subscription
-
-Expected:
-- interval 12 months;
-- monthly equivalent £7.50.
-
-### K2. $200 / 24 months
-
-Expected:
-- monthly equivalent $8.33 (rounded display; exact internal decimal retained);
-- no synthetic monthly spending entry.
-
-### K3. Uncertain renewal
-
-User marks Piano subscription "likely" or "unknown".
-
-Expected:
-- remains tracked;
-- no automatic reserve transaction created.
-
-### K4. Optional reserve calculation
-
-£90 renewal due in 6 months, £30 already reserved.
-
-Expected suggested reserve:
-- (£90 - £30) / 6 = £10/month.
-
----
-
-## L. Historical integrity
-
-### L1. Allocation changes next month
-
-September 50/30/20.
-October changed to 50/25/25.
-
-Expected:
-- September target lines remain 50/30/20;
-- October uses 50/25/25.
-
-### L2. Historical reclassification
-
-September transaction changed from Shopping → Groceries in November.
-
-Expected:
-- September actuals recalculate;
-- September target remains unchanged;
-- classification `updated_at` changes.
+## O. Design and accessibility
+- O1 Four primary pages use inherited tokens/components, both themes and device sizes.
+- O2 Settings ratio editor has empty centre, no lock or money labels; Home shows income-derived amounts. Category pills reflect current assignment gradients.
+- O3 Auth cannot be disabled in Settings. System text scaling, screen readers, reduced motion, actual contrast, touch targets and drag alternatives work on device.
+- O4 Follow the day / Randomised / Fixed / Matte lighting works without sensitive location transmission; chart renderer only receives prepared values.
