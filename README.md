@@ -9,7 +9,9 @@ Vibe Ledger exists to answer a small set of questions clearly:
 3. Which allocation is under or over target, and by how much?
 4. What categories and transactions caused that result?
 5. How has that pattern changed over time?
-6. What recurring subscriptions am I carrying, including annual and multi-year renewals?
+6. How do my current category mappings and allocation ratios change that picture?
+
+Subscription analysis and savings-balance tracking are deferred beyond the initial four-screen implementation.
 
 The app deliberately does **not** try to replace Monzo as a bank, become an investment tracker, provide AI financial advice, or reconstruct the philosophical provenance of every pound after money has been moved between accounts.
 
@@ -31,19 +33,16 @@ An investor/product-overview slideshow is included at [`docs/product-overview.ht
 
 ## Status
 
-The core product model is sufficiently defined to start implementation.
+The four primary screens have completed static design. Financial semantics and architecture were reconciled on 5 December 2026; ready for fixture-driven Flutter implementation, subject to the Monzo feasibility and security gates.
 
 The highest-risk area is **Monzo authentication/sync for a phone-only local app**, not the budgeting logic. The Monzo Developer API is suitable for a personal/small-user project, but its OAuth model creates constraints for a purely client-side app. See `docs/MONZO_INTEGRATION.md`.
 
 ## Non-negotiable product principles
 
-- A bank debit is **not automatically spending**.
-- A bank credit is **not automatically income**.
-- Raw bank data is preserved; Vibe Ledger stores its own interpretation separately.
-- Categories answer **what was this for?**
-- Super-categories answer **which monthly allocation does this belong to?**
-- Event type answers **what happened financially?**
-- Budget scope answers **should this event affect monthly budget calculations?**
-- User corrections always override automatic classification.
-- Historical monthly targets must not be rewritten when the current allocation changes.
-- No generative AI is required for the beta.
+- Read-only Monzo data; the bank is authoritative for transaction amounts, dates and categories.
+- Income category net receipts determine the budget; no manual amount or forecasts.
+- Living, Fun and Saving all use signed net expenditure. Unassigned categories are ignored.
+- Users edit whole-category mappings, allocation ratios and the globally recurring period start day; history recalculates under those rules.
+- Four lightweight layers; SQL-first aggregation and a small independent domain.
+- Strictly local encrypted storage, mandatory device authentication, no cloud backup, broker or banking data telemetry.
+- No generative AI is required. See [engineering instructions](AGENTS.md) and [design handoff](docs/DESIGN_HANDOFF.md).
