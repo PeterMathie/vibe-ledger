@@ -1,427 +1,57 @@
 # Money Model
 
-This document is normative. If UI copy, imported bank fields or implementation shortcuts conflict with this model, this model wins.
+Normative — decisions agreed 5 December 2026. This supersedes the former event-type, classification-engine and manual-budget model.
 
-## 1. Four independent concepts
+## 1. Source of truth and scope
 
-Every imported bank event has four separate concepts.
+Vibe Ledger is read-only with respect to Monzo. Store signed integer minor units, source currency, source transaction ID, timestamp and the authoritative Monzo category. A later Monzo update reconciles the local record; never rewrite the bank amount or category locally. No per-transaction type, category override, split, merchant rule, refund linking or exclusion flag.
 
-### 1.1 Raw event
+The user maps whole bank categories to Living, Fun, Saving or Unassigned. Missing/uncategorised and “Doesn't count” categories remain unassigned unless mapped. Unassigned records remain stored but do not appear in budget or default financial visualisations. Income is a reserved source category, not a fourth allocation: its net receipts determine the budget. Do not count Income again as Living, Fun or Saving. Correct individual bank categories in Monzo and resync.
 
-What the bank says happened.
+## 2. Signed cash-flow calculations
 
-Examples:
+For a period P and currency C, select all eligible source records in the half-open interval [start, next_start). Never sum different currencies without an explicitly defined conversion policy.
 
-- amount `-20000` pence;
-- description `MONEYBOX`;
-- timestamp;
-- Monzo category;
-- merchant ID;
-- account/pot IDs.
+- Income I = SUM(signed amount of source Income category).
+- Budget = I, automatically derived, never manually editable. If no income, budget is zero; no projection or previous-month substitution.
+- Proposed negative-income edge handling: preserve the signed income figure and use max(I, 0) for allocation targets; explicitly verify this edge policy before implementation.
+- For each assigned category, net expenditure = -SUM(signed amount). The supercategory actual is the sum of its categories. All three supercategories use this same formula.
+- Outgoing amount increases actual; incoming amount decreases actual. Negative actual is valid. Do not infer whether a payment is a refund, reimbursement, savings withdrawal or transfer.
+- Target = nonnegative budget for targets × ratio. Ratios total exactly 10,000 basis points. Use integer minor units with deterministic remainder allocation so targets sum to budget (rounding algorithm is an implementation decision; test it).
+- Remaining = target − actual. Total allocation use = Living actual + Fun actual + Saving actual; only Living + Fun is net consumption/spend for the heatmap.
+- A refund categorised as Income increases income and targets. A refund categorised as Shopping offsets Shopping. No linking or special cross-period attribution: use the source timestamp and category.
+- £80 restaurant debit and £40 credit in Eating out = £40 net expenditure. £100 Shopping debit and £100 Shopping credit = £0 net. £600 Saving debit and £1,000 Saving credit = −£400 Saving actual.
+- Transfers assigned to an ordinary mapped category count according to that mapping; transfers categorised as Doesn't count/unassigned have no effect. Never infer a transfer type.
 
-Raw events are immutable after import except for sync reconciliation.
+## 3. Budget periods
 
-### 1.2 Event type
+A single recurring start day d (1–31) applies to all data, historical/current/future. For each calendar month M, start(M) is local date min(d, daysInMonth(M)). The period is [start(M), start(M+1)); end date shown to users is the day before next start. Short months use the closest preceding valid day without changing d. Leap years are supported. Use consistent local calendar dates/timezone and DST-safe boundaries.
 
-What happened financially in Vibe Ledger.
+Changing d recalculates all period boundaries, totals and targets retrospectively: transactions may move between adjacent periods. No frozen historical transaction allocation. Implementation proposal: identify ratio periods by the year/month of the start boundary, retaining their ratio values when d changes; confirm this labeling/key choice during implementation. No gaps or overlaps.
 
-Canonical beta types:
+## 4. Allocation rules
 
-```text
-INCOME
-SPEND
-SAVING_CONTRIBUTION
-SAVING_WITHDRAWAL
-INTERNAL_TRANSFER
-REFUND
-REIMBURSEMENT
-DEBT_PAYMENT
-NEUTRAL
-```
+Only percentages are editable. Store one effective ratio schedule, keyed by budget period, with a default initial allocation (illustrative Living 50%, Fun 20%, Saving 30%). All edits replace ratios, not income or transaction data.
 
-`NEUTRAL` is the semantic result of a bank event that should not affect budget calculations.
+- Home historical period: overwrite just that period.
+- Home current period: overwrite current and all future periods, including previously specified future ratios. Earlier periods remain untouched.
+- Settings: inclusive historical period range only; overwrite ratios for each selected period, current/future unchanged.
+- Most recent edit wins wherever ranges overlap. No competing precedence hierarchy. Validate nonnegative ratios totaling 100% atomically.
+- Future periods inherit the effective current/future schedule; future budget is zero until actual income arrives.
 
-### 1.3 Category / super-category
+## 5. Progress and visualisation
 
-What the event is for.
+For positive target T, utilisation = actual / T. Print true signed values; clamp negative fill to empty, not the underlying actual. Remaining can exceed target. Over-target values wrap as specified in UX. When T=0 and actual>0 show ∞% and full bar (not infinitely many runover rows); when actual<0 show −∞% and empty bar; when both zero show — and empty bar. Never divide by zero. Negative net Living/Fun day activity is not a spending spike; use neutral heatmap fill and signed detail (implementation choice consistent with negative-bar rule). Trends support positive and negative stacks and exact reconciled net totals.
 
-Examples:
+## 6. Retrospective presentation
 
-```text
-Coffee → Fun
-Rent → Living
-Investments → Saving
-House saving → Saving
-Subscriptions → Living
-```
+Mapping changes immediately reaggregate every historical and future transaction in that source category; income and ratios unaffected. Generate a two-colour fade when assigning a category to a supercategory. Persist the current pair until moved, generate a new pair on reassignment (including reassigning from Unassigned); unassigned is neutral. No colour editing or historical palette tracking. All views, including history, use current mapping and current fade.
 
-A transaction type and category are not interchangeable.
+## 7. Invariants
 
-Example:
-
-```text
-Moneybox £200
-type = SAVING_CONTRIBUTION
-category = Investments
-super_category = Saving
-```
-
-### 1.4 Budget scope
-
-Whether the event participates in monthly budget calculations.
-
-```text
-INCLUDED
-EXCLUDED
-```
-
-Type provides a default scope. The user may override scope per event.
-
-This is intentionally explicit so the app never has hidden "some categories are mysteriously excluded" behaviour.
-
----
-
-## 2. Derived monthly quantities
-
-For month `m`:
-
-### 2.1 Budget base
-
-```text
-budget_base(m)
-= sum(INCOME events where counts_toward_budget_base = true)
-  + manual adjustment
-```
-
-Savings withdrawals never count as income by default.
-
-### 2.2 Targets
-
-If allocation ratios are:
-
-```text
-Living = L%
-Saving = S%
-Fun    = F%
-```
-
-then:
-
-```text
-living_target = budget_base × L
-saving_target = budget_base × S
-fun_target    = budget_base × F
-```
-
-with:
-
-```text
-L + S + F = 100%
-```
-
-### 2.3 Living actual
-
-```text
-living_actual
-= sum(included SPEND amounts whose category.super_category = Living)
-  - linked/reflected refunds for Living
-  - linked reimbursements that offset Living spend
-```
-
-### 2.4 Fun actual
-
-Equivalent to Living, for Fun.
-
-### 2.5 Saving target progress
-
-```text
-saving_contributed
-= sum(included SAVING_CONTRIBUTION amounts)
-```
-
-Saving withdrawals do **not** erase the fact that current-month income was allocated to saving.
-
-This is a deliberate product decision.
-
-### 2.6 Net savings movement
-
-```text
-net_savings_movement
-= SAVING_CONTRIBUTION
-  - SAVING_WITHDRAWAL
-```
-
-This appears as a secondary metric so the user can see whether savings actually rose or fell.
-
-### 2.7 Total included spending
-
-```text
-included_spending = living_actual + fun_actual
-```
-
-Saving contributions are not "spending."
-
----
-
-## 3. Why Saving has two numbers
-
-Example:
-
-```text
-Budget base                  £3,000
-Saving target                  £900
-
-Contributed to savings         £900
-Withdrawn from old savings   £5,000
-```
-
-The correct app representation is:
-
-```text
-Saving target progress      £900 / £900
-Net savings movement        -£4,100
-```
-
-This avoids two bad interpretations:
-
-- calling the £5,000 withdrawal income;
-- pretending the user did not allocate £900 of current income to saving.
-
----
-
-## 4. Exclusion
-
-`EXCLUDED` means the event is visible but ignored by the primary monthly budget calculations.
-
-Examples where the user may choose exclusion:
-
-- a one-off holiday purchase intentionally outside the monthly Living/Fun budget;
-- a pass-through payment;
-- a bank correction;
-- a transaction the user does not want influencing budget performance.
-
-Excluded events:
-
-- remain searchable;
-- remain visible in Explorer;
-- can appear in an "all transactions" view;
-- do not affect Home gauges;
-- do not affect the default heat map;
-- do not affect default Trends actuals.
-
-Explorer and Trends may later offer an "include excluded" toggle.
-
-Category defaults may suggest an exclusion state, but per-event user choice wins.
-
----
-
-## 5. Transfer handling
-
-### 5.1 Current account → Monzo pot used for saving
-
-```text
-type = SAVING_CONTRIBUTION
-category = user-selected saving category
-super-category = Saving
-```
-
-### 5.2 Current account → Moneybox ISA
-
-Same budget effect:
-
-```text
-type = SAVING_CONTRIBUTION
-category = Investments
-super-category = Saving
-```
-
-The fact that one transfer is internal to Monzo and the other leaves Monzo does not matter to the budget model.
-
-### 5.3 Savings → current account
-
-```text
-type = SAVING_WITHDRAWAL
-income effect = 0
-spending effect = 0
-net savings movement = negative
-```
-
-A later purchase is classified independently.
-
-### 5.4 Current account A → current account B
-
-If both are the user's ordinary cash accounts:
-
-```text
-type = INTERNAL_TRANSFER
-budget effect = 0
-```
-
-### 5.5 Unknown outgoing transfer
-
-Do not guess aggressively.
-
-Initial classification can be `NEUTRAL` or "Needs review" if confidence is low.
-
----
-
-## 6. Spend handling
-
-A purchase is a `SPEND` event.
-
-A spend event has:
-
-- positive absolute display amount;
-- category;
-- super-category derived from category;
-- budget scope;
-- optional split children.
-
-Raw bank amount may be negative. UI spending amounts are displayed as positive expenditure values.
-
----
-
-## 7. Split transactions
-
-A raw transaction may be split into multiple classification portions.
-
-Invariant:
-
-```text
-sum(split portions) = absolute raw transaction amount
-```
-
-Example:
-
-```text
-Tesco £70
-£55 Groceries → Living
-£15 Alcohol/party supplies → Fun
-```
-
-Each split can have its own budget scope.
-
-The raw transaction is retained as the parent record.
-
----
-
-## 8. Refunds
-
-Preferred behaviour:
-
-- link refund to original spend when possible;
-- refund reduces the actual of the original category/super-category;
-- refund does not count as ordinary Income.
-
-Example:
-
-```text
-August clothing purchase      £120 Fun
-September return/refund       £120
-```
-
-If linked cross-month, September may show negative category activity. Trends should permit negative values or present "refunds" explicitly.
-
-If linking is unavailable, user can assign the refund's category manually.
-
----
-
-## 9. Reimbursements
-
-A reimbursement from another person is not automatically salary/income.
-
-If linked to a spend, it offsets that spend.
-
-Example:
-
-```text
-Dinner paid by user     £80 Fun
-Friend reimburses       £40
-Net Fun cost            £40
-```
-
-If the user wants the incoming amount treated as income instead, manual override is allowed.
-
----
-
-## 10. Credit-card payments
-
-A credit-card repayment is not itself consumption if the underlying card purchases are already represented elsewhere.
-
-Beta type:
-
-```text
-DEBT_PAYMENT
-```
-
-Default budget effect:
-
-```text
-spending = 0
-income = 0
-```
-
-Known limitation:
-
-If Vibe Ledger does not import the underlying credit-card purchases, spending analytics will be incomplete. The app must never pretend otherwise.
-
-A future multi-account/Open Banking phase can import card purchases and keep repayments neutral.
-
----
-
-## 11. Subscriptions
-
-Subscription status is metadata over one or more spend transactions.
-
-A £90 annual renewal is still a £90 spend when it actually occurs unless the user explicitly excludes it.
-
-The monthly equivalent is an analytical value, not a synthetic transaction.
-
-This prevents double counting and avoids accidental accrual-accounting complexity in beta.
-
----
-
-## 12. Classification precedence
-
-Highest to lowest:
-
-1. manual per-transaction override;
-2. explicit user rule;
-3. confirmed subscription rule;
-4. deterministic transfer/account rule;
-5. imported Monzo category/merchant hint;
-6. default category;
-7. Needs Review.
-
-A lower-precedence rule must never overwrite a higher-precedence user decision.
-
----
-
-## 13. Confidence
-
-Automatic classifications may store:
-
-```text
-HIGH
-MEDIUM
-LOW
-MANUAL
-```
-
-Low-confidence items should be easy to review but must not block app use.
-
----
-
-## 14. Invariants
-
-The implementation must enforce:
-
-- raw event identity is stable;
-- raw event amount is never rewritten to "make budgeting work";
-- every non-split event has at most one active classification;
-- split portions sum exactly to the raw event amount;
-- a savings withdrawal never increases income unless the user explicitly changes its type;
-- a saving contribution never increases spending;
-- internal transfers affect neither spending nor income;
-- monthly allocation percentages total exactly 100%;
-- historical month targets remain stable unless the user explicitly edits that historical month.
+- Monzo is authoritative for individual records; idempotent upsert by source identity; no bank writes.
+- Same filtered source dataset and signed arithmetic reconcile charts, totals and transaction lists.
+- Income category alone defines budget; no manual budget, estimated income or frozen target amounts.
+- Ratio edits follow scope rules; period boundaries globally recompute; no double-counted transactions.
+- Local only, encrypted at rest; see AGENTS.md and DATA_MODEL.md.
+- Unit/integration tests cover all normative acceptance scenarios. SQL performs bulk filtering and aggregation; lightweight domain rules remain independent of provider and widgets.
