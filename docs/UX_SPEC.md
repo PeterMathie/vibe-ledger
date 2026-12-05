@@ -1,6 +1,6 @@
 # UX Specification
 
-> **Current design reference:** [Home & Breakdown design handoff](DESIGN_HANDOFF.md) records the approved Figma designs and shared component contracts. Where older Home, Explorer or Search proposals below conflict with the handoff, the handoff takes precedence for those pages. The financial insight engine in §2.6 remains applicable. Trends and Settings designs are not yet signed off.
+> **Current design reference:** [Home & Breakdown design handoff](DESIGN_HANDOFF.md) records the approved Figma designs and shared component contracts. Where older Home, Explorer or Search proposals below conflict with the handoff, the handoff takes precedence for those pages. The financial insight engine in §2.6 remains applicable. Trends has completed its static design handoff; Settings remains pending. See §4 for the current Trends requirements.
 
 ## 1. Design principles
 
@@ -214,137 +214,71 @@ Ignore / neutral
 
 ## 4. Trends
 
-Status: Phase 3.2 — agreed functional and visual direction; Figma material studies, screen design and implementation acceptance remain pending. Follow the shared component and money-model contracts in [DESIGN_HANDOFF.md](DESIGN_HANDOFF.md). This section replaces the previous monthly budget comparison design.
+Status: 3.10 design handoff (2026-12-05). Final Figma layout and static regression audit are complete; live interactions and runtime accessibility remain implementation gates. See [DESIGN_HANDOFF.md](DESIGN_HANDOFF.md) for actual component dependencies and Figma references.
 
 ### 4.1 Purpose and scope
 
-Trends is a graph-first historical financial explorer, not a second budgeting dashboard. Home answers whether the user is on track; Breakdown explains expenditure within a budget period; Trends explores financial activity over arbitrary historical time ranges.
+Graph-first historical financial explorer, not a budget comparison dashboard. Four single-select scopes: Overview, Living, Fun, Saving. Overview stacks the three supercategories; a supercategory stacks its constituent categories; an individual category uses a single series. Scope and category rows drill down in place; Back returns to the parent. Preserve the visible time window and orientation. No budget target overlay, category/transaction toggle, transaction editing or interval-details modal.
 
-- Four primary scopes: Overview, Living, Fun and Saving; single selection, using the existing SegmentedControl.
-- Overview: one stacked bar per time interval, with Living, Fun and Saving as the three series; the list underneath displays those three supercategories.
-- Supercategory: stacked bars of its constituent bank categories; the list underneath displays those categories.
-- Individual category: one category-coloured series; the list underneath displays matching read-only transactions grouped by date.
-- Tapping a supercategory list row selects that scope; tapping a category row isolates that category. Back returns to the parent scope. Transaction rows do not introduce another drilldown level.
-- Preserve the visible date range, zoom and horizontal position when switching scopes or categories; rescale only the vertical axis as needed. Returning to the parent restores its list context.
-- No permanent Categories/Transactions toggle, separate transactions tab, budget target overlay, over/under indicator or budget progress card.
-- Use the existing category assignments and shared financial model; no individual transaction editing or recategorisation.
+### 4.2 Portrait and landscape
 
-### 4.2 Portrait composition
+Portrait: scope selector (with back control where applicable), borderless calendar-range icon on left, horizontally centred date range with symmetric previous/next chevrons, borderless rotation icon on right. No page title or separate preset row. Chart shows scoped total, category identity and aggregation label in its top-right corner. Contextual category/transaction list and fixed NavigationBar below. Overview lists supercategories; scope lists categories; category lists read-only transactions, with category swatch, merchant, signed amount and date before time in bottom-right (e.g. 12 Nov · 14:32); no separate date headers. Include year when ambiguous. Shared viewport: four full transactions plus a faded peek at the fifth if more content exists; 244 logical px at reference sizes (48px row, 56px stride). Remove fade at scroll end; adapt for enlarged text. Extra vertical space belongs to chart: 436px Pixel 9a, 353px iPhone 15 Pro at 358px chart width.
 
-Use the approved Midnight and Daylight materials, typography, safe areas and spacing. Reference devices: Pixel 9a (412 × 925) and iPhone 15 Pro (393 × 852). Adapt to available width and text scaling.
-
-In order: Trends title and expand action; four-way scope selector; date presets (1W, 1M, 1Y, Custom); visible date range and previous/next controls; dominant chart with scoped period total, aggregation label and axes; contextual list; existing fixed NavigationBar.
-
-The chart card, plot area and lower list viewport retain the same position and dimensions across all portrait drilldown levels. Category selection changes data and the back/category label within the existing chart header, not its height. Reuse FinancialMetric, GlassCard, CategoryList, TransactionList, ListRow, CategorySwatch and ScrollList. The list reflects the current visible range and scope, updates on navigation, scrolls independently and uses the existing bottom alpha fade only when content remains below. Do not introduce a new list styling system.
+Landscape is graph-dominant fullscreen mode: same scope/date/rotation controls in one row, wrapping category legend for stacked charts, no transaction list or bottom navigation. Pixel reference 925×412, chart 901×332; iPhone 852×393, chart 828×313. Rotate preserves scope and exact date range, reaggregates for available width, and returns to the corresponding portrait state. Respect safe areas and text scaling. Tappable legend drilldown follows the same category hierarchy. No change to other pages' orientation behaviour.
 
 ### 4.3 Time navigation and zoom
 
-Default: Overview, one month ending today. 1W, 1M and 1Y snap to the corresponding visible range; Custom opens a date-range modal. The active preset reflects the actual range; intermediate snapped ranges need not select a preset. Display the actual date/time bounds, not just a preset label.
+Calendar-range button opens the shared date range modal. Week / Month / Year / Custom are mutually exclusive. Presets populate both fields with calendar-aligned bounds (week starts Monday); manual edits select Custom. Selecting a preset replaces draft dates. Apply commits valid dates; close discards draft changes. Default proposed range: current calendar month, Overview. Previous/next steps by selected calendar week/month/year, or by the actual custom duration; after a gesture, use the visible range duration unless it is explicitly aligned to a selected preset. Show actual date/time bounds. Exact custom range is not snapped until a pinch gesture. Date-only end is inclusive in UI, exclusive next-day boundary internally.
 
-- Pinch scales time continuously during the gesture and snaps smoothly on release to the nearest supported range. Preserve the time under the gesture centre as far as the history bounds permit.
-- Horizontal drag pans continuously through historical time at the current zoom level. Previous/next controls shift by the visible period, with normal bounds handling.
-- Single tap on a bar zooms into its represented interval. Where that interval is not a supported viewport size, use the smallest supported range that contains it; focus the interval. Never zoom below six hours.
-- Double tap opens contextual detail for the exact bar interval and current scope, without first triggering single-tap zoom. Flutter must disambiguate these gestures; at minimum zoom, double tap still works.
-- Minimum visible range: six hours (not six hours per bar). Maximum: all available transaction history; no arbitrary year limit. Where available history is shorter than six hours, show the six-hour minimum with appropriate empty space.
-- Zoom and category navigation are independent. Changing orientation preserves the time window and selected category.
-- Bar width is a soft visual preference, not a hard fixed value. Aim for about 12–16 visible bars in portrait and 24–31 in landscape; exceptions are acceptable when a natural interval is more useful.
+Pinch adjusts duration continuously, snapping on release to the nearest stop around the gesture focal date. Horizontal drag pans at current zoom, clamped to available history. Minimum duration six hours, maximum all available history (no arbitrary cap). Single tap selects/highlights a bucket and displays exact interval and value inline, not a zoom or modal; tap another bucket to move selection, tap again to clear. Proposed inspection behaviour: list stays scoped to visible range rather than filtering by selected bar. Clear selection when scope/range changes; preserve scope and range on rotation. Accessible alternatives to pinch, pan and bar selection are required.
 
-Initial snap and aggregation schedule (to verify visually in phases 3.3–3.4; calendar lengths, partial bins and device width may change counts):
+Reference aggregation schedule (natural intervals and partial bins take precedence over precise counts):
 
-| Visible range | Portrait interval | Landscape interval |
+| Range | Portrait | Landscape |
 | --- | --- | --- |
-| 6 hours | 30 minutes | 15 minutes |
-| 12 hours | 1 hour | 30 minutes |
-| 1 day | 2 hours | 1 hour |
-| 3 days | 6 hours | 3 hours |
-| 7 days | 12 hours | 6 hours |
+| 6 hours | 30 min | 15 min |
+| 12 hours | 1 hour | 30 min (responsive) |
+| 1 day | 2 hours | 1 hour (responsive) |
+| 3 days | 6 hours | 3 hours (responsive) |
+| 1 week | 12 hours | 6 hours |
 | 1 month | 2 days | 1 day |
-| 3 months | 1 week | approximately 3–4 days |
-| 6 months | 2 weeks | 1 week |
-| 1 year | 1 month | approximately half a month |
-| 18 months | 1 month | natural finer interval where useful |
-| 2 years | 2 months | 1 month |
-| 3 years (36 months) | 1 quarter | approximately 6 weeks |
-| 5 years | 6 months | 1 quarter |
-| 10 years | 1 year | 6 months |
-| Beyond 10 years / all time | Adaptive | Adaptive, finer than portrait where useful |
+| 3 months | 1 week | ~3–4 days (responsive) |
+| 6 months | 2 weeks | 1 week (responsive) |
+| 1 year | 1 month | half-month |
+| 18 months | 1 month | 3 weeks |
+| 2 years | 2 months | 1 month (responsive) |
+| 3 years | 1 quarter | ~6 weeks (responsive) |
+| 5 years | 6 months | 1 quarter (responsive) |
+| 10 years | 1 year | 6 months (responsive) |
+| All history / Custom | adaptive | adaptive, finer where useful |
 
-Natural calendar intervals take precedence over exact bar counts. The 18-month portrait exception of 18 monthly bars is acceptable. Long-history zoom steps expand progressively rather than adding exactly one year indefinitely. Custom ranges can have any valid date bounds and initially retain the exact range instead of snapping; choose aggregation to suit available plot width. A subsequent pinch can return to the normal snap sequence.
+Aim ~12–16 portrait and ~24–31 landscape buckets, allowing natural exceptions (18-month portrait: 18 bars). November reference is 15 two-day buckets portrait and 30 daily buckets landscape. Use local calendar boundaries, DST-aware timestamps and non-overlapping half-open intervals; include partial bins, never assume months have 30 days.
 
-Use timestamp-aware buckets, including partial first/last buckets if needed; assign each included transaction to exactly one non-overlapping interval. Calendar days, months and years use the user's display timezone and actual calendar boundaries, including daylight-saving transitions. Do not silently treat all months as 30 days. Exact bin boundaries, gesture thresholds, long-history stepping and orientation-specific intermediate aggregation are implementation details to refine in phase 3.4, not rigid visual requirements.
+### 4.4 Chart calculation and material
 
-### 4.4 Chart material and axes
+Use neutral GlassCard without coloured ambient background fades; retain category-bound translucent bars, subtle glass reflections, and 1px high-contrast inside outlines. Approximately 80% bar width, 20% horizontal gap, no gaps within stacks. Neutral gridlines, natural time labels and stable category order; no invented category palette. Use FinancialMetric for scoped totals. Y axis includes zero and fits tallest positive and deepest negative stacks separately, not individual segments. Aim four–six grid intervals using nice steps 1, 2, 2.5, 5 × powers of ten; minimum £1 for GBP. Round bounds outward. Empty state keeps a usable axis and honest messaging. Refunds may extend below zero; no clipping or misleading netted heights. Preserve exact values in summaries and accessible readouts.
 
-The bars are the visual highlight, analogous to the Home allocation ring. Build on GlassSurface, GlassLighting and EdgeHighlights, with category-bound colour and the existing lighting modes (randomised stable seed, fixed, environmental and off). Do not invent a separate lighting system.
+Use canonical money model: Living/Fun net included spending, refunds reduce expenditure; Saving gross included contributions, withdrawals not income, net movement secondary; transfers neutral. Overview combines primary series without treating saving as consumption. Excluded/neutral records must not silently enter included totals. Aggregate integer minor units from one scoped/time-filtered dataset for bars, list and totals. Reconcile algebraic sum of positive/negative stacks, not rounded labels. Figma values are illustrative; do not persist them. No new include-excluded control unless separately agreed.
 
-- Bright refractive edges, translucent coloured interior, gradual colour variation and restrained coloured glow. Midnight should feel illuminated; Daylight needs sufficient saturation and edge definition against its light background. Exact gradient stops and glow intensity to be approved in Figma.
-- Small horizontal gaps: approximately 80% bar width and 20% gap. No gap between segments of a stacked bar. Subtle rounding on outer edges only; maintain a precise silhouette and height. Glow must not merge adjacent bars or distort the data.
-- Use existing category and supercategory colour tokens, shared swatches and stable series order. Neutral, understated horizontal gridlines span the plot. X-axis labels reflect actual time boundaries and adapt to width/aggregation.
-- Y-axis dynamically scales to the visible data. Use the tallest positive stack and deepest negative stack, not the largest individual segment or the entire history. Include zero. For positive-only data start at zero. Refunds and other applicable negative activity extend below zero; positive and negative stacks are separate, not incorrectly netted into a single visual height.
-- Aim for about four to six evenly spaced grid intervals. Choose human-friendly steps from 1, 2, 2.5, 5 × powers of ten, preferring whole currency units (minimum £1 for GBP), e.g. £1, £2, £5, £10, £20, £25, £50, £100, £200, £500. Never choose arbitrary steps such as £56.50. Round outer bounds outward to multiples of the selected step; add headroom when needed. Use whole-pound axis labels without needless decimals, retaining exact amounts in summaries and detail.
-- Example: a maximum of £237 can use £50 grid intervals and an upper bound of £250; a maximum of £860 can use £200 and £1,000. Empty/zero-only data must retain a usable nonzero axis and honest empty-state messaging.
-- Animate vertical axis and bar rescaling smoothly. During pan, use a small stability tolerance to avoid constant axis changes, but never clip a visible stack. Reduced motion uses immediate or simplified transitions. Exact hysteresis and animation timing to be confirmed visually.
+### 4.5 Date range modal
 
-### 4.5 Landscape and full-screen exploration
+Only Trends modal. Centred shared GlassModalShell with content slot, shared SegmentedControl (Week / Month / Year / Custom), two InputField instances and Apply Button. Reuse Breakdown day/month/year picker, DatePartSelector, CalendarGridBase, WeekdayHeading and DatePickerCell; confirm returns draft value, preserves other field. Missing/reversed dates disable Apply; no search operators. Modal dismiss cancels edits. No interval-details modal or double-tap detail gesture.
 
-Both physical landscape rotation and the expand action should enter a graph-dominant layout. Use the existing Button family for expansion/back/close; final glyph to be decided in the visual study (directional expand icon preferred).
+### 4.6 Components and motion
 
-- Hide the bottom navigation bar in the full-screen landscape layout; preserve scope, time presets, date range controls and chart header in compact form.
-- Use extra horizontal space for finer time aggregation and more bars, not merely thicker bars. Preserve the same visible time window, category and zoom level on entry and exit.
-- Replace the vertical supercategory/category list with a compact wrapping, tappable legend (flexbox-style PillGroup, shared swatches and controls). Bound the legend height and allow scrolling if needed; it must not displace the graph. Tapping a legend item drills down exactly like the portrait list.
-- Individual category and contextual transaction details retain the existing vertical TransactionList styling; in landscape prioritise graph space, make any transaction viewport compact/scrollable, and use the detail modal for more room. Do not use transaction pills. Final placement/available height to be tested in phase 3.6.
-- Respect device safe areas and accessible layout in both orientations. No changes to other pages' orientation behaviour are implied.
+Reuse the existing families; see actual hierarchy in DESIGN_HANDOFF. ActivityChart composes GlassCard, FinancialMetric, ChartAxis, ChartBar, ChartSelectionIndicator and ChartLegend. The chart/list data and dimensions are parameters, not separate Flutter widget types. ScrollList uses shared ListContent and ListRow with CategorySwatch; list viewport is shared across both phones. PeriodSelector extends the centered range variant only; DateRangeModal nests its controls in GlassModalShell.Content.
 
-### 4.6 Custom range and detail modals
+Proposed motion: scope drilldown/back and period change 180ms ease-out; selection 120ms ease-out; zoom settle 160ms; rotate 250ms ease-in-out; date modal 180ms dissolve. Pan follows gesture. Reduced motion 0–100ms with no spatial transitions; harmonise timing with shared app motion tokens during implementation. No live Figma transition wiring verified.
 
-Custom date range: centred content-sized GlassModalShell with title, close action, From and To date InputField instances and Apply range Button. Reuse the existing Breakdown day/month/year picker, DatePartSelector, CalendarGridBase, WeekdayHeading and DatePickerCell. Do not duplicate picker components or introduce a new calendar visual language. Selecting either field opens the existing picker; confirm returns to the parent with that draft value. Apply commits valid dates and updates chart and list together; dismissing the range modal cancels unapplied changes. No Before/After/Between/On operators or unrelated search criteria. Invalid/reversed or missing dates disable Apply. Date-only ranges include the whole final selected day, using an exclusive next-day boundary internally; pinch and pan provide sub-day exploration. Preserve the other date while editing one field.
+### 4.7 Acceptance and implementation gates
 
-Bar detail: double tap a bar (or use an accessible equivalent) opens the shared glass modal, labelled with the exact represented time interval, scope and amount. The contents reflect the clicked bar's interval, not the entire viewport:
+Static audit: 112 final screens, 368 row instances, matching displayed totals and segment sums across all reference configurations, 8 date modal variants inherit shell slot, no detected final screen/chart overflow, 52 landscape back targets corrected, centred chevrons 44×44, 26 bar variants receive contrast outlines. Sampled chart text contrast 10.18:1 Midnight, 8.26:1 Daylight; these are estimates on neutral chart surface, not certification. Home/Breakdown source variants remain unchanged.
 
-| Current scope | Detail contents |
-| --- | --- |
-| Overview | Matching transactions grouped by supercategory |
-| Living / Fun / Saving | Matching transactions grouped by constituent category |
-| Individual category | Matching individual transactions |
+Runtime: test 44pt/48dp accessible touch targets (including modal close, non-overlapping date controls), dynamic text reflow, screen-reader labels and selected states, accessible interval stepping, non-colour category readouts, reduced motion, actual compositing and device safe areas. Dense bar selection must not depend on overlapping individual touch targets. Verify calendar presets, cancellation, DST, partial intervals, short/long history, empty/zero/mixed-sign/refund states, large values, offline data, axis rescaling, gesture conflicts, preserved scope/date on rotation and back navigation, list clipping and fade at end. Test Home/Breakdown regression on real devices. Continuous gestures and data calculation are Flutter work; do not claim executable prototype or full WCAG certification.
 
-Use shared CategoryList/TransactionList, ListRow, FinancialMetric, ScrollList and GlassModalShell compositions as appropriate; preserve read-only rows, signed amounts, category swatches and overflow behaviour. No separate permanent transaction mode. Closing the modal restores the unchanged chart state. Empty intervals show an honest no-transactions state.
+### 4.8 Design delivery
 
-### 4.7 Financial aggregation and data integrity
-
-Use existing financial definitions, transaction identity and bank category assignments from the approved Home/Breakdown handoff and underlying money model. Living/Fun reflect net included spending, refunds reduce expenditure; Saving uses gross included contributions for the primary saving series (withdrawals are not income, net saving movement is secondary). Transfers are neutral. The Overview total combines the three primary series on the same basis, without treating saving as consumption. Label the scope and metric clearly.
-
-Calculate bar segments, visible-range total and list rows from the same scoped/time-filtered dataset. Sum in integer minor units; do not round before aggregation. If positive and negative values are stacked separately, their algebraic sum must reconcile with the total and matching list. Distinguish excluded/neutral records clearly in detail if displayed and never silently add them to included totals. Retain the legacy include-excluded default-off policy; whether to expose an advanced control in Trends is deferred rather than adding an unapproved control to the primary layout. Respect local/offline data and existing sync semantics. No invented financial data; Figma examples are illustrative.
-
-### 4.8 Component-first implementation plan
-
-Reuse or extend the current 55-family design system before creating new families. Preserve approved Home and Breakdown appearance, master identities and overrides. Use existing tokens and variants; parameterise Flutter widgets instead of replicating every static Figma variant.
-
-| Component / family | Approach |
-| --- | --- |
-| NavigationBar, typography, backgrounds, palette | Reuse |
-| SegmentedControl, SelectionPill, Button | Reuse; extend only for needed time/expand/back states |
-| PeriodSelector | Extend for arbitrary range labels and navigation |
-| GlassCard, FinancialMetric | Reuse chart container and scoped totals |
-| GlassSurface, GlassLighting, EdgeHighlights | Extend bar geometry/material using existing lighting contract |
-| CategorySwatch, CategoryList, TransactionList, ListRow, ScrollList, EdgeFadeMask | Reuse |
-| PillGroup | Reuse wrapping landscape legend; compact item variant only if necessary |
-| GlassModalShell, InputField, DatePartSelector, CalendarGridBase, WeekdayHeading, DatePickerCell | Reuse for range and detail modals |
-| ActivityChart, ChartAxis, ChartBar, ChartSelectionIndicator | Candidate new chart-specific families only where existing primitives cannot express the required structure; validate in phase 3.3 |
-
-The component catalogue will record actual dependencies after design. Every review board follows the shared title, short description and labelled-example style.
-
-### 4.9 Accessibility, motion and acceptance
-
-- Provide discoverable non-gesture alternatives for zoom, pan and opening bar details, including single-action accessible controls/semantics. Do not rely solely on double tap, pinch or colour. Make each bar's interval, total and composition available to assistive technology.
-- Reuse the existing accessibility contrast, reduced-motion and haptic settings. Preserve 44 × 44 logical px targets for ordinary controls; densely packed chart bars may be narrower, so provide accessible interval stepping/selection and details without ambiguous overlapping touch regions. Verify on both devices and orientations.
-- Test empty history, no activity in a bucket, refunds, mixed-sign stacks, large amounts, zero totals, missing categories, offline data, date range validation, partial intervals, daylight-saving transitions, and custom/all-time ranges.
-- Verify consistent chart geometry across portrait scopes, exact date retention during drilldown and rotation, finer landscape aggregation, six-hour floor, adaptive long history, natural axis values, no clipped stacks and correct total reconciliation.
-- Verify tap vs double tap disambiguation, zoom anchoring, snapping, pan, date presets, picker return/apply/cancel, back navigation and contextual modal contents. Test scrolling/overflow fades and list reuse.
-- Figma documents representative states and structural interactions; continuous gesture behaviour, dynamic aggregation, axis scaling, accessibility semantics and real-device testing are Flutter acceptance gates.
-
-### 4.10 Design delivery sequence
-
-3.1 component reuse plan; 3.2 this specification; 3.3 chart material and foundations; 3.4 time navigation and axis states; 3.5 portrait screens; 3.6 landscape screens; 3.7 range and detail modals; 3.8 interactions and motion; 3.9 regression/accessibility; 3.10 documentation and design sign-off. No Flutter implementation until all app page designs are agreed.
+3.2 specification; 3.3 chart foundations; 3.4 time navigation; 3.5 portrait; 3.6 landscape; 3.7 date range modal; 3.8 interaction states and motion specification; 3.9 static regression/accessibility; 3.10 documentation and design handoff. No Flutter implementation until all page designs are agreed. Settings next.
 
 ---
 
