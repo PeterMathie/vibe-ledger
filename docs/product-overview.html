@@ -26,7 +26,7 @@ ul{padding-left:20px}li{margin:8px 0;color:#dce3ea}
 </style>
 </head>
 <body>
-<header><strong>Vibe Ledger</strong><span class="muted">Beta product specification</span></header>
+<header><strong>Vibe Ledger</strong><span class="muted">Beta product overview · 5 December 2026</span></header>
 <main class="stage">
 
 <section class="slide active"><div class="inner">
@@ -41,15 +41,15 @@ ul{padding-left:20px}li{margin:8px 0;color:#dce3ea}
 </div></section>
 
 <section class="slide"><div class="inner">
-<div class="kicker">Money model</div><h2>The bank event and its budget meaning are separate.</h2>
+<div class="kicker">Money model</div><h2>Income sets the budget; categories measure net cash flow.</h2>
 <div class="flow">
 <div class="node">Raw Monzo event<br><strong>−£200 MONEYBOX</strong></div><div class="arrow">→</div>
-<div class="node">Vibe Ledger type<br><strong>Saving contribution</strong></div><div class="arrow">→</div>
+<div class="node">Bank category mapped to<br><strong>Saving</strong></div><div class="arrow">→</div>
 <div class="node">Budget effect<br><strong>Saving +£200 · Spend £0</strong></div>
 </div>
 <div class="two" style="margin-top:24px">
-<div class="card"><h3>Saving contribution</h3><p>Putting £200 in a Monzo saving pot and sending £200 to a Moneybox ISA can have the same budget meaning even if the bank represents them differently.</p></div>
-<div class="card"><h3>Saving withdrawal</h3><p>Taking £5,000 out of old savings is not £5,000 of new income. Vibe Ledger records it as a savings withdrawal and keeps the month's budget base unchanged.</p></div>
+<div class="card"><h3>Saving contribution</h3><p>A £200 debit in a category mapped to Saving contributes £200 to net Saving actual. Bank categories remain authoritative.</p></div>
+<div class="card"><h3>Saving withdrawal</h3><p>A £5,000 credit in a Saving category reduces net Saving actual by £5,000. Only the bank Income category affects budget size.</p></div>
 </div>
 </div></section>
 
@@ -61,7 +61,7 @@ ul{padding-left:20px}li{margin:8px 0;color:#dce3ea}
 <div class="row" style="margin-top:14px"><strong>Saving</strong><span>£720 / £900</span></div><div class="track"><div class="fill" style="width:80%;background:var(--saving)"></div></div>
 <div class="row" style="margin-top:14px"><strong>Fun</strong><span>£684 / £600</span></div><div class="track"><div class="fill" style="width:100%;background:var(--fun)"></div></div><div class="run" style="width:14%"></div>
 </div>
-<div class="card"><h3>Editable monthly allocation</h3><p>The user can change 50/30/20 for the current month. Historical months retain the targets actually used at the time.</p><p><strong>Saving additionally shows net savings movement</strong> so a month can be 100% on saving contributions while total savings still fell because older savings were withdrawn.</p></div>
+<div class="card"><h3>Editable monthly allocation</h3><p>The current period ratio edit applies forward; a past edit affects only that period. Settings supports historical ranges. Budget is derived from actual Income.</p><p><strong>All three allocations use net expenditure.</strong> A credit offsets a debit in the same category; negative net actual is valid.</p></div>
 </div>
 </div></section>
 
@@ -84,30 +84,30 @@ ul{padding-left:20px}li{margin:8px 0;color:#dce3ea}
 <div class="n day">15</div><div class="g1 day">16</div><div class="g2 day">17</div><div class="r1 day">18</div><div class="g1 day">19</div><div class="n day">20</div><div class="r2 day">21</div>
 <div class="g2 day">22</div><div class="g3 day">23</div><div class="n day">24</div><div class="g1 day">25</div><div class="r1 day">26</div><div class="g2 day">27</div><div class="n day">28</div>
 </div>
-<div class="card"><p><strong>£0</strong> is neutral. Spend below the daily allowance moves through green. The daily allowance is darkest green. Spend above it moves into progressively stronger red.</p><p>Saving contributions and internal transfers do not make a day look like a high-spending day.</p><p><strong>Tap any day → Explorer filtered to that exact date.</strong></p></div>
+<div class="card"><p><strong>£0</strong> is neutral. Spend below the daily allowance moves through green. The daily allowance is darkest green. Spend above it moves into progressively stronger red.</p><p>Only mapped Living and Fun net expenditure drives the heat map; Saving, Income and unassigned categories are ignored.</p><p><strong>Tap any day → Explorer filtered to that exact date.</strong></p></div>
 </div>
 </div></section>
 
 <section class="slide"><div class="inner">
 <div class="kicker">Explorer</div><h2>Every aggregate drills into the same transaction database.</h2>
 <div class="card">
-<div class="row"><strong>19 September</strong><strong>£146.30 spent</strong></div>
+<div class="row"><strong>19 September</strong><strong>£96.40 net expenditure</strong></div>
 <table><thead><tr><th>Merchant</th><th>Category</th><th>Super-category</th><th>Amount</th></tr></thead>
 <tbody><tr><td>Restaurant</td><td>Restaurants</td><td>Fun</td><td>£46.00</td></tr><tr><td>BrewDog</td><td>Nights out</td><td>Fun</td><td>£31.50</td></tr><tr><td>Uber</td><td>Transport</td><td>Living</td><td>£14.70</td></tr><tr><td>Black Sheep</td><td>Coffee</td><td>Fun</td><td>£4.20</td></tr></tbody></table>
 </div>
-<p>Heat-map days, runover bars, trend segments, search results and subscriptions all deep-link here with filters already applied. Transactions can be reclassified, split, included/excluded and turned into future rules.</p>
+<p>Home drills into Breakdown with matching filters. Trends drills down in place. Transactions are read-only; Settings maps whole bank categories, including historical data.</p>
 </div></section>
 
 <section class="slide"><div class="inner">
-<div class="kicker">Trends and search</div><h2>Historical analysis uses the same categories and stored monthly targets.</h2>
+<div class="kicker">Trends and search</div><h2>Historical analysis uses the same signed transactions and current mappings.</h2>
 <div class="two">
-<div class="card"><h3>Trends</h3><ul><li>Monthly stacked bars for a super-category.</li><li>Stacks show its ordinary categories.</li><li>Month-specific target overlay.</li><li>Multiple super-categories use grouped stacked bars.</li><li>One category becomes a simple monthly series.</li></ul></div>
+<div class="card"><h3>Trends</h3><ul><li>Stacked bars at the selected time interval.</li><li>Stacks show its ordinary categories.</li><li>No target overlay; positive and negative stacks.</li><li>Overview stacks Living, Fun and Saving.</li><li>One category becomes a single series.</li></ul></div>
 <div class="card"><h3>Deterministic search</h3><p>Examples:</p><div class="node">coffee last 6 months</div><div class="node" style="margin-top:8px">fun over £50</div><div class="node" style="margin-top:8px">restaurants august</div><p class="muted">Recognised meaning is always shown as removable filters. No LLM is required.</p></div>
 </div>
 </div></section>
 
 <section class="slide"><div class="inner">
-<div class="kicker">Subscriptions</div><h2>Long billing intervals become understandable without inventing fake monthly transactions.</h2>
+<div class="kicker">Future extension · Subscriptions</div><h2>Long billing intervals become understandable without inventing fake monthly transactions.</h2>
 <div class="grid">
 <div class="card"><h3>Amazon Prime</h3><div class="big">£7.50/mo</div><p>£90 every 12 months</p></div>
 <div class="card"><h3>Piano app</h3><div class="big">$8.33/mo</div><p>$200 every 24 months</p></div>
@@ -117,13 +117,13 @@ ul{padding-left:20px}li{margin:8px 0;color:#dce3ea}
 </div></section>
 
 <section class="slide"><div class="inner">
-<div class="kicker">Architecture</div><h2>Local-first domain logic; Monzo is only a source adapter.</h2>
+<div class="kicker">Architecture</div><h2>Four lightweight layers; strictly local and read-only.</h2>
 <div class="flow">
-<div class="node">Monzo API</div><div class="arrow">→</div><div class="node">Raw records</div><div class="arrow">→</div><div class="node">Classification engine</div><div class="arrow">→</div><div class="node">Budget domain model</div><div class="arrow">→</div><div class="node">UI</div>
+<div class="node">Data · Monzo and encrypted SQLite</div><div class="arrow">→</div><div class="node">Domain · financial rules</div><div class="arrow">→</div><div class="node">Application · state</div><div class="arrow">→</div><div class="node">Presentation · Flutter</div>
 </div>
 <div class="two" style="margin-top:24px">
-<div class="card"><h3>Local</h3><p>Transactions, categories, rules, classifications, subscriptions and analytics are intended to live on-device.</p></div>
-<div class="card"><h3>Known integration constraint</h3><p>Monzo's Developer API does not issue refresh tokens to non-confidential clients. The beta must test whether acceptable re-authentication is possible or whether a minimal auth/sync broker is required.</p></div>
+<div class="card"><h3>Local</h3><p>All financial data and analytics remain on-device. AES-256 encrypted database, replaceable encryption adapter, mandatory native biometric or device passcode authentication.</p></div>
+<div class="card"><h3>Known integration constraint</h3><p>Monzo's Developer API does not issue refresh tokens to non-confidential clients. Verify supported native authentication and reauthorisation. No backend, broker or embedded secret; category availability also requires testing.</p></div>
 </div>
 <p class="muted">References: https://docs.monzo.com/ · https://docs.monzo.com/open-banking/</p>
 </div></section>
@@ -131,10 +131,10 @@ ul{padding-left:20px}li{margin:8px 0;color:#dce3ea}
 <section class="slide"><div class="inner">
 <div class="kicker">Beta boundary</div><h2>The build target is intentionally narrow.</h2>
 <div class="two">
-<div class="card"><h3>Included</h3><ul><li>Monzo import</li><li>Living / Saving / Fun allocation</li><li>Runover bars</li><li>Heat map + drill-down</li><li>Explorer and rules</li><li>Historical trends</li><li>Deterministic search</li><li>Subscriptions</li></ul></div>
-<div class="card"><h3>Deferred</h3><ul><li>Generative AI</li><li>Investment performance</li><li>Funding-source tracing</li><li>Automatic pot-purpose alignment</li><li>Public multi-bank infrastructure</li><li>Heavy gamification</li></ul></div>
+<div class="card"><h3>Included</h3><ul><li>Monzo import</li><li>Living / Saving / Fun allocation</li><li>Runover bars</li><li>Heat map + drill-down</li><li>Read-only Breakdown</li><li>Historical trends</li><li>Deterministic search</li><li>Settings and mandatory security</li></ul></div>
+<div class="card"><h3>Deferred</h3><ul><li>Subscriptions and forecasting</li><li>Generative AI</li><li>Investment performance</li><li>Funding-source tracing</li><li>Automatic pot-purpose alignment</li><li>Public multi-bank infrastructure</li><li>Heavy gamification</li></ul></div>
 </div>
-<p><strong>Build criterion:</strong> every number shown to the user must be traceable to the raw transactions and explicit Vibe Ledger classification rules that produced it.</p>
+<p><strong>Build criterion:</strong> every number shown to the user must be traceable to the raw transactions and current whole-category mappings and period/ratio rules that produced it.</p>
 </div></section>
 
 </main>
