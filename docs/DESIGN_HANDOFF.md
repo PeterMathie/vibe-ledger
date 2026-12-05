@@ -1,6 +1,6 @@
-# Vibe Ledger — Home & Breakdown design handoff
+# Vibe Ledger — Home, Breakdown & Trends design handoff
 
-Status: design sign-off, phase 2.15.10 (2026-12-05). Flutter implementation has not started. The next design phase is Trends; Settings follows. This is the current approved design reference for Home and Breakdown, superseding conflicting historical UI proposals in UX_SPEC.md (not the underlying financial model).
+Status: Home & Breakdown design sign-off (2.15.10); Trends static design handoff (3.10, 2026-12-05). Flutter implementation has not started. Settings is next. This handoff supersedes conflicting historical UI proposals, not the underlying financial model. Trends interaction choices and runtime acceptance remain subject to implementation verification.
 
 ## Figma references
 
@@ -15,7 +15,7 @@ Status: design sign-off, phase 2.15.10 (2026-12-05). Flutter implementation has 
 
 ## Actual component hierarchy
 
-55 component families, 603 master variants; direct master dependencies shown below. Screen-specific slot content and sample data are not additional architecture requirements. The Flutter implementation should use parametrized widgets rather than reproduce the Figma variant count.
+Home & Breakdown baseline: 55 component families, 603 master variants; direct master dependencies at their sign-off shown below. Trends extensions are recorded separately in the Trends section. Screen-specific slot content and sample data are not additional architecture requirements. The Flutter implementation should use parametrized widgets rather than reproduce the Figma variant count.
 
 | Family | Variants | Direct master dependencies |
 |---|---:|---|
@@ -132,4 +132,57 @@ Design regression completed: 127 screens (28 Home, 76 Breakdown, 23 prototype st
 2. Add properties or purposeful variants rather than duplicate controls. Do not turn static sample data into Flutter widget types.
 3. Preserve master IDs and meaningful overrides when migrating. Check both themes and reference device sizes, clipping, text bounds, and interactions.
 4. Every review board should have a clear title, short description, labeled examples and relevant acceptance criteria. Match the existing Breakdown review-board presentation style.
-5. Document actual dependencies and any limitations. No Flutter implementation until all app page designs are agreed. Trends is next.
+5. Document actual dependencies and any limitations. No Flutter implementation until all app page designs are agreed. Settings is next.
+
+
+## Trends — phase 3.10 handoff
+
+### Figma references
+
+- [3.3 Chart foundations](https://www.figma.com/design/r4tjbGrRgQ7mrmU6sB38ZI/Vibe-Ledger?node-id=193-6168)
+- [3.4 Time navigation](https://www.figma.com/design/r4tjbGrRgQ7mrmU6sB38ZI/Vibe-Ledger?node-id=201-11932)
+- [3.5 Portrait Pixel](https://www.figma.com/design/r4tjbGrRgQ7mrmU6sB38ZI/Vibe-Ledger?node-id=213-21215), [Portrait iPhone](https://www.figma.com/design/r4tjbGrRgQ7mrmU6sB38ZI/Vibe-Ledger?node-id=213-28071)
+- [3.6 Landscape Pixel](https://www.figma.com/design/r4tjbGrRgQ7mrmU6sB38ZI/Vibe-Ledger?node-id=245-41646), [Landscape iPhone](https://www.figma.com/design/r4tjbGrRgQ7mrmU6sB38ZI/Vibe-Ledger?node-id=245-45362)
+- [3.7 Date range modal](https://www.figma.com/design/r4tjbGrRgQ7mrmU6sB38ZI/Vibe-Ledger?node-id=225-34695)
+- [3.8 Interactions and motion](https://www.figma.com/design/r4tjbGrRgQ7mrmU6sB38ZI/Vibe-Ledger?node-id=256-42466)
+- [3.9 Regression and accessibility](https://www.figma.com/design/r4tjbGrRgQ7mrmU6sB38ZI/Vibe-Ledger?node-id=259-42921)
+
+### Component dependencies (actual Figma)
+
+Counts are snapshot specimens, not Flutter widget counts. The table extends the Home/Breakdown baseline above; do not add the counts to baseline totals.
+
+| Family | Current variants | Dependencies / purpose |
+| --- | ---: | --- |
+| ActivityChart | 145 | GlassCard, FinancialMetric, ChartAxis, ChartBar, ChartSelectionIndicator, ChartLegend |
+| ChartBar | 26 | GlassSurface, GlassLighting; 1px theme-bound inside outline |
+| ChartAxis | 40 | Text/grid geometry; responsive scale and tick generation |
+| ChartSelectionIndicator | 2 | Neutral selected interval overlay |
+| ChartLegend | 8 | CategorySwatch instances inside wrapping items |
+| DateRangeModal | 8 | GlassModalShell → Content slot → SegmentedControl, InputField ×2, Button and labels |
+| GlassCard | 28 | Existing surface/lighting/edge families; 2 neutral chart treatments |
+| SegmentedControl | 64 | SegmentedControlTrack, SelectionPill; compact scope and four-way date presets |
+| PeriodSelector | 6 | Existing variants plus centered range in both themes |
+| ListContent | 52 | ListRow, which inherits CategorySwatch |
+| ScrollList | 79 | ListContent, EdgeFadeMask; shared portrait Trends viewport |
+| CalendarRangeGlyph | 2 | One glyph per theme, used by Button family |
+
+Reuse existing CategoryList/TransactionList wrappers, navigation, borderless calendar and rotation buttons. No interval details modal. Figma sample variants encode static chart/list data and device dimensions; consolidate in Flutter as parameterised components. The reusable data layer owns buckets, financial totals and state; the renderer never recalculates budget semantics independently.
+
+### Visual and responsive contract
+
+| Reference | Portrait chart | Portrait list viewport | Landscape chart |
+| --- | --- | --- | --- |
+| Pixel 9a 412×925 | 358×436 | 358×244 | 901×332 |
+| iPhone 15 Pro 393×852 | 358×353 | 358×244 | 828×313 |
+
+Four full transaction rows plus a small fifth-row preview if content remains. Shared 48px row / 56px stride; date before time in bottom-right. Neutral chart surface without coloured ambient fades; category hues and glass bar materials retained. Date range centred, symmetric 44×44 chevron bounds, borderless calendar left and rotate right. Landscape omits navigation/list and uses finer aggregation (November: 30 daily buckets instead of 15 two-day buckets).
+
+### Behaviour, calculation and motion
+
+Canonical detailed rules and aggregation schedule: [UX_SPEC §4](UX_SPEC.md#4-trends). Overview → supercategory → category; date range and orientation preserved on scope changes. Week/Month/Year fill dates, edits select Custom, Apply commits, close cancels. Previous/next calendar steps or exact custom duration. Pinch snaps and pans within history bounds; bar selection is an inline inspection state, not a modal. Proposed list behaviour is unchanged by selection. Integer minor-unit aggregation, separate signed stacks, nice axis ticks, DST-aware boundaries, one shared filtered dataset. Motion proposals: 180ms navigation, 120ms selection, 160ms zoom settle, 250ms rotation, 180ms modal dissolve; harmonise with shared motion tokens. Reduced motion 0–100ms.
+
+### Regression and implementation acceptance
+
+112 final screens (56 portrait + 56 landscape); 368 row instances; matching segment sums and scope totals; no detected final screen/chart overflow; 8 date range modal variants use shared shell content slot. 52 landscape back targets corrected, date chevrons enlarged, 26 bar outlines improved. Sampled text contrast 10.18:1 Midnight and 8.26:1 Daylight on neutral chart backgrounds. These are static design estimates, not WCAG certification. Home and Breakdown source variants unchanged by the Trends audit.
+
+Remaining gates: live gesture/transition implementation and playback, real-device safe areas, screen-reader navigation and accessible interval stepping, text scaling, minimum touch targets (including close button), colour-independent readouts, actual glass compositing, reduced motion, empty/refund/mixed-sign data, local timezone/DST, list fade at scroll end and cross-page regression. No executable Trends prototype was wired through the available Figma interface. No Flutter implementation until Settings and remaining page designs are agreed.
