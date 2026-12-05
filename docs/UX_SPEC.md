@@ -1,5 +1,7 @@
 # UX Specification
 
+> **Current design reference:** [Home & Breakdown design handoff](DESIGN_HANDOFF.md) records the approved Figma designs and shared component contracts. Where older Home, Explorer or Search proposals below conflict with the handoff, the handoff takes precedence for those pages. The financial insight engine in §2.6 remains applicable. Trends and Settings designs are not yet signed off.
+
 ## 1. Design principles
 
 - Dense enough to be useful; not finance-dashboard clutter.
