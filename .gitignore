@@ -1,0 +1,17 @@
+# Flutter/Dart generated local files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+build/
+coverage/
+.idea/
+*.iml
+.DS_Store
+# Never commit banking credentials or local databases
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
